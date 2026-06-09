@@ -325,8 +325,8 @@ const Onboarding = () => {
                   {filteredLgas.map((l) => (
                     <button
                       key={l}
-                      onClick={() => setLga(l)}
-                      className={`w-full text-left px-4 py-3.5 rounded-2xl transition-all flex items-center justify-between ${
+                      onClick={() => { setLga(l); setWard(""); setWardSearch(""); }}
+                      className={`w-full text-left px-4 py-3.5 rounded-xl transition-all flex items-center justify-between ${
                         lga === l ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted border border-border"
                       }`}
                     >
@@ -334,6 +334,52 @@ const Onboarding = () => {
                       {lga === l && <Check size={18} />}
                     </button>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 5: Ward */}
+            {step === 5 && lga && (
+              <div className="flex flex-col min-h-0 flex-1">
+                <div className="py-6 flex-shrink-0">
+                  <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
+                    <Navigation className="text-primary" size={26} />
+                  </div>
+                  <p className="label-eyebrow mb-2">{lga} · Local Government Area</p>
+                  <h1 className="text-2xl font-semibold text-foreground tracking-tight">Select your ward</h1>
+                  <p className="text-muted-foreground mt-1 text-sm">Pinpoint your constituency for hyper-local signal</p>
+                </div>
+                <div className="relative flex-shrink-0 mb-3">
+                  <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Search ward..."
+                    value={wardSearch}
+                    onChange={(e) => setWardSearch(e.target.value)}
+                    className="h-12 pl-11 bg-card rounded-xl"
+                    autoFocus
+                  />
+                </div>
+                <div className="flex-1 overflow-y-auto no-scrollbar space-y-2 pb-2">
+                  {filteredWards.map((w) => (
+                    <button
+                      key={w}
+                      onClick={() => setWard(w)}
+                      className={`w-full text-left px-4 py-3.5 rounded-xl transition-all flex items-center justify-between ${
+                        ward === w ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted border border-border"
+                      }`}
+                    >
+                      <span className="font-medium tabular-nums">{w}</span>
+                      {ward === w && <Check size={18} />}
+                    </button>
+                  ))}
+                </div>
+                <div className="pt-3 pb-1 flex-shrink-0 text-center">
+                  <button
+                    onClick={handleSkipWard}
+                    className="text-sm font-medium text-primary underline-offset-4 hover:underline focus-ring rounded"
+                  >
+                    I don't know my ward → Skip this step
+                  </button>
                 </div>
               </div>
             )}
@@ -346,13 +392,14 @@ const Onboarding = () => {
         <Button
           onClick={handleNext}
           disabled={!canProceed()}
-          className="w-full h-14 text-base font-semibold rounded-2xl"
+          className="w-full h-14 text-base font-semibold rounded-xl"
           size="lg"
         >
           {step === 0
             ? authMode === "signin" ? "Sign In" : "Continue"
-            : step === 4 ? "Get Started" : "Continue"}
+            : step === LAST_STEP ? "Get Started" : "Continue"}
           <ChevronRight size={18} className="ml-1" />
+
         </Button>
       </div>
     </div>
