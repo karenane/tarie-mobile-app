@@ -23,9 +23,11 @@ const Onboarding = () => {
   const [country, setCountry] = useState("");
   const [state, setState] = useState("");
   const [lga, setLga] = useState("");
+  const [ward, setWard] = useState("");
   const [countrySearch, setCountrySearch] = useState("");
   const [stateSearch, setStateSearch] = useState("");
   const [lgaSearch, setLgaSearch] = useState("");
+  const [wardSearch, setWardSearch] = useState("");
   const navigate = useNavigate();
   const { setUser, setIsOnboarded } = useApp();
 
@@ -40,6 +42,12 @@ const Onboarding = () => {
   const filteredLgas = selectedState?.lgas.filter((l) =>
     l.toLowerCase().includes(lgaSearch.toLowerCase())
   ) || [];
+  const wardOptions = lga ? generateWards(lga) : [];
+  const filteredWards = wardOptions.filter((w) =>
+    w.toLowerCase().includes(wardSearch.toLowerCase())
+  );
+
+  const LAST_STEP = 5;
 
   const canProceed = () => {
     if (step === 0) return phone.replace(/\D/g, "").length >= 10;
@@ -47,7 +55,14 @@ const Onboarding = () => {
     if (step === 2) return country !== "";
     if (step === 3) return state !== "";
     if (step === 4) return lga !== "";
+    if (step === 5) return ward !== "";
     return false;
+  };
+
+  const completeOnboarding = (wardValue: string) => {
+    setUser({ name, country, state, lga, joinedDate: new Date().toLocaleDateString() });
+    setIsOnboarded(true);
+    navigate("/home");
   };
 
   const handleNext = () => {
@@ -57,23 +72,26 @@ const Onboarding = () => {
       navigate("/home");
       return;
     }
-    if (step < 4) {
+    if (step < LAST_STEP) {
       setStep(step + 1);
     } else {
-      setUser({ name, country, state, lga, joinedDate: new Date().toLocaleDateString() });
-      setIsOnboarded(true);
-      navigate("/home");
+      completeOnboarding(ward);
     }
+  };
+
+  const handleSkipWard = () => {
+    setWard("");
+    completeOnboarding("");
   };
 
   const handleBack = () => {
     if (step > 0) setStep(step - 1);
   };
 
-  const totalSteps = authMode === "signin" ? 1 : 5;
+  const totalSteps = authMode === "signin" ? 1 : 6;
 
   // Steps with scrollable lists need pinned button
-  const isListStep = step === 2 || step === 3 || step === 4;
+  const isListStep = step === 2 || step === 3 || step === 4 || step === 5;
 
   return (
     <div className="h-screen bg-background flex flex-col relative">
