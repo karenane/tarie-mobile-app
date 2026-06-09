@@ -5,10 +5,15 @@ import { useApp } from "@/context/AppContext";
 import { COUNTRIES } from "@/data/mockData";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ChevronRight, ChevronLeft, MapPin, User, Globe, Building, Phone, Search, Check } from "lucide-react";
+import { ChevronRight, ChevronLeft, MapPin, User, Globe, Building, Phone, Search, Check, Navigation } from "lucide-react";
 
 type AuthMode = "signin" | "signup";
-const onboardingSteps = ["auth", "name", "country", "state", "lga"] as const;
+const onboardingSteps = ["auth", "name", "country", "state", "lga", "ward"] as const;
+
+// Wards are generated per-LGA since the dataset only carries LGAs.
+const WARDS_PER_LGA = 12;
+const generateWards = (lga: string) =>
+  Array.from({ length: WARDS_PER_LGA }, (_, i) => `${lga} — Ward ${i + 1}`);
 
 const Onboarding = () => {
   const [authMode, setAuthMode] = useState<AuthMode>("signup");
