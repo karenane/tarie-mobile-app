@@ -2,115 +2,130 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Space+Grotesk:wght@400..700&display=swap');
+/* ============================================================
+   NATIONAL 2 — Commercial Type (licensed webfont)
+   The single source of truth for the Tarié mobile app type stack.
+   ============================================================ */
+@font-face {
+  font-family: 'National 2';
+  src: url('/__l5e/assets-v1/c03cf7af-4474-44e3-a5b4-e10f579eb282/National2-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'National 2';
+  src: url('/__l5e/assets-v1/8ae594f5-7b4f-4cd6-958a-8d4c2440b1ad/National2-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'National 2';
+  src: url('/__l5e/assets-v1/16951650-1aa5-4914-b58e-025751fdcf28/National2-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @layer base {
   :root {
-    /* Light "parchment" mode — mirrors the dashboard's warm cream surface */
-    --background: 42 35% 95%;
-    --foreground: 35 25% 12%;
+    /* === Governance Intelligence Dashboard tokens (light) ===
+       Canvas: warm parchment beige. Surfaces: cream. Accent: signal gold.
+       Text: deep charcoal. Borders: hairline warm sand. */
+    --background: 41 38% 90%;            /* #ECE4D2 — dashboard canvas beige */
+    --foreground: 32 22% 12%;            /* #211C16 — charcoal ink */
 
-    --card: 40 40% 98%;
-    --card-foreground: 35 25% 12%;
+    --card: 42 52% 96%;                  /* #FBF7EC — cream surface */
+    --card-foreground: 32 22% 12%;
 
-    --popover: 40 40% 98%;
-    --popover-foreground: 35 25% 12%;
+    --popover: 42 52% 96%;
+    --popover-foreground: 32 22% 12%;
 
-    --primary: 41 85% 52%;
-    --primary-foreground: 35 30% 10%;
+    --primary: 41 78% 58%;               /* #E5B547 — signal gold (logo tile) */
+    --primary-foreground: 32 24% 12%;    /* charcoal on gold */
 
-    --secondary: 40 20% 90%;
-    --secondary-foreground: 35 25% 12%;
+    --secondary: 41 30% 88%;             /* warm sand chip */
+    --secondary-foreground: 32 22% 12%;
 
-    --muted: 40 18% 92%;
-    --muted-foreground: 35 10% 40%;
+    --muted: 41 28% 86%;
+    --muted-foreground: 35 10% 38%;      /* warm slate */
 
-    --accent: 41 85% 52%;
-    --accent-foreground: 35 30% 10%;
+    --accent: 41 78% 58%;
+    --accent-foreground: 32 24% 12%;
 
-    --destructive: 0 75% 55%;
+    --destructive: 0 68% 52%;            /* critical red dot */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 15% 86%;
-    --input: 40 15% 86%;
-    --ring: 41 85% 52%;
+    --border: 38 24% 78%;                /* hairline sand */
+    --input: 38 24% 78%;
+    --ring: 41 78% 58%;
 
-    --radius: 0.75rem;
+    --radius: 0.625rem;                  /* 10px — dashboard corner */
 
-    --sidebar-background: 40 40% 98%;
-    --sidebar-foreground: 35 25% 12%;
-    --sidebar-primary: 41 85% 52%;
-    --sidebar-primary-foreground: 35 30% 10%;
-    --sidebar-accent: 40 18% 92%;
-    --sidebar-accent-foreground: 35 25% 12%;
-    --sidebar-border: 40 15% 86%;
-    --sidebar-ring: 41 85% 52%;
+    --sidebar-background: 42 52% 96%;
+    --sidebar-foreground: 32 22% 12%;
+    --sidebar-primary: 41 78% 58%;
+    --sidebar-primary-foreground: 32 24% 12%;
+    --sidebar-accent: 41 28% 86%;
+    --sidebar-accent-foreground: 32 22% 12%;
+    --sidebar-border: 38 24% 78%;
+    --sidebar-ring: 41 78% 58%;
 
-    --success: 152 55% 42%;
+    --success: 152 45% 38%;              /* stable green */
     --success-foreground: 0 0% 100%;
-    --warning: 41 85% 52%;
-    --warning-foreground: 35 30% 10%;
-    --tare-emerald: 152 55% 42%;
+    --warning: 38 78% 50%;               /* elevated amber */
+    --warning-foreground: 32 24% 12%;
+    --tare-emerald: 152 45% 38%;
     --tare-emerald-foreground: 0 0% 100%;
-    --tare-gold: 41 85% 52%;
-    --tare-gold-foreground: 35 30% 10%;
-    --critical: 0 75% 58%;
+    --tare-gold: 41 78% 58%;
+    --tare-gold-foreground: 32 24% 12%;
+    --critical: 0 68% 52%;
 
-    --glass: 40 40% 98% / 0.9;
-    --glass-border: 40 15% 80% / 0.6;
+    --glass: 42 52% 96% / 0.92;
+    --glass-border: 38 24% 78% / 0.8;
   }
 
   .dark {
-    /* Dark "intelligence control room" — deep slate with amber accent */
-    --background: 220 25% 5%;
-    --foreground: 40 25% 94%;
-
-    --card: 220 22% 8%;
-    --card-foreground: 40 25% 94%;
-
-    --popover: 220 22% 8%;
-    --popover-foreground: 40 25% 94%;
-
-    --primary: 41 88% 58%;
-    --primary-foreground: 220 30% 8%;
-
-    --secondary: 220 18% 14%;
-    --secondary-foreground: 40 25% 94%;
-
-    --muted: 220 15% 12%;
-    --muted-foreground: 40 8% 60%;
-
-    --accent: 41 88% 58%;
-    --accent-foreground: 220 30% 8%;
-
-    --destructive: 0 75% 58%;
+    /* Mirror palette translated to dark, kept for system preference parity. */
+    --background: 32 18% 8%;
+    --foreground: 41 28% 92%;
+    --card: 32 18% 11%;
+    --card-foreground: 41 28% 92%;
+    --popover: 32 18% 11%;
+    --popover-foreground: 41 28% 92%;
+    --primary: 41 78% 58%;
+    --primary-foreground: 32 24% 10%;
+    --secondary: 32 14% 16%;
+    --secondary-foreground: 41 28% 92%;
+    --muted: 32 14% 14%;
+    --muted-foreground: 41 10% 60%;
+    --accent: 41 78% 58%;
+    --accent-foreground: 32 24% 10%;
+    --destructive: 0 68% 55%;
     --destructive-foreground: 0 0% 100%;
-
-    --border: 220 15% 16%;
-    --input: 220 18% 12%;
-    --ring: 41 88% 58%;
-
-    --sidebar-background: 220 25% 5%;
-    --sidebar-foreground: 40 25% 94%;
-    --sidebar-primary: 41 88% 58%;
-    --sidebar-primary-foreground: 220 30% 8%;
-    --sidebar-accent: 220 18% 12%;
-    --sidebar-accent-foreground: 40 25% 94%;
-    --sidebar-border: 220 15% 16%;
-    --sidebar-ring: 41 88% 58%;
-
-    --success: 152 60% 48%;
-    --success-foreground: 220 30% 8%;
-    --warning: 41 88% 58%;
-    --warning-foreground: 220 30% 8%;
-    --tare-emerald: 152 60% 48%;
-    --tare-emerald-foreground: 220 30% 8%;
-    --tare-gold: 41 88% 58%;
-    --tare-gold-foreground: 220 30% 8%;
-    --critical: 0 78% 62%;
-
-    --glass: 220 22% 8% / 0.92;
-    --glass-border: 220 15% 18% / 0.8;
+    --border: 32 14% 18%;
+    --input: 32 14% 16%;
+    --ring: 41 78% 58%;
+    --sidebar-background: 32 18% 8%;
+    --sidebar-foreground: 41 28% 92%;
+    --sidebar-primary: 41 78% 58%;
+    --sidebar-primary-foreground: 32 24% 10%;
+    --sidebar-accent: 32 14% 14%;
+    --sidebar-accent-foreground: 41 28% 92%;
+    --sidebar-border: 32 14% 18%;
+    --sidebar-ring: 41 78% 58%;
+    --success: 152 55% 48%;
+    --success-foreground: 32 24% 10%;
+    --warning: 41 78% 58%;
+    --warning-foreground: 32 24% 10%;
+    --tare-emerald: 152 55% 48%;
+    --tare-emerald-foreground: 32 24% 10%;
+    --tare-gold: 41 78% 58%;
+    --tare-gold-foreground: 32 24% 10%;
+    --critical: 0 72% 58%;
+    --glass: 32 18% 11% / 0.92;
+    --glass-border: 32 14% 20% / 0.8;
   }
 }
 
@@ -119,25 +134,21 @@
     @apply border-border;
   }
 
+  html, body {
+    font-family: 'National 2', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', system-ui, sans-serif;
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'ss01', 'cv11';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4 {
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
-    letter-spacing: -0.01em;
-  }
-
-  /* Subtle data-grid backdrop reminiscent of the control room */
-  .dark body {
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, hsl(41 88% 58% / 0.06), transparent 60%),
-      linear-gradient(to bottom, hsl(220 25% 5%), hsl(220 25% 4%));
-    background-attachment: fixed;
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'National 2', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.012em;
   }
 }
 
@@ -146,21 +157,21 @@
     padding-bottom: env(safe-area-inset-bottom, 16px);
   }
 
-  /* Dashboard-style cards: opaque, hairline border, soft inset highlight */
+  /* Dashboard cards — cream surface, hairline border, soft warm shadow */
   .glass-card {
     @apply bg-card border border-border;
-    box-shadow: inset 0 1px 0 0 hsl(var(--foreground) / 0.03);
+    box-shadow: 0 1px 0 0 hsl(38 24% 70% / 0.25);
   }
   .glass-card-strong {
     @apply bg-card border border-border;
     box-shadow:
-      inset 0 1px 0 0 hsl(var(--foreground) / 0.04),
-      0 1px 2px 0 hsl(0 0% 0% / 0.2);
+      0 1px 2px 0 hsl(32 22% 12% / 0.04),
+      0 1px 0 0 hsl(38 24% 70% / 0.3);
   }
 
   .data-card {
-    @apply bg-card border border-border rounded-xl;
-    box-shadow: inset 0 1px 0 0 hsl(var(--foreground) / 0.03);
+    @apply bg-card border border-border rounded-[var(--radius)];
+    box-shadow: 0 1px 0 0 hsl(38 24% 70% / 0.25);
   }
 
   .hairline {
@@ -172,8 +183,8 @@
   }
 
   .stat-number {
-    font-family: 'Space Grotesk', 'Inter', sans-serif;
-    @apply text-3xl font-semibold tabular-nums tracking-tight;
+    font-family: 'National 2', system-ui, sans-serif;
+    @apply text-3xl font-bold tabular-nums tracking-tight;
   }
 
   .no-scrollbar::-webkit-scrollbar { display: none; }
