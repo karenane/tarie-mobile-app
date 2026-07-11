@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useApp } from "@/context/AppContext";
 import { attachmentFromFile, CITIZEN_REPORT_CATEGORIES } from "@/lib/reporting";
-import { CitizenReport, CitizenReportCategory, LgaZoneStatus, ReportSeverity } from "@/types";
+import { CitizenReport, CitizenReportCategory, LgaZoneStatus, ReportAttachment, ReportSeverity } from "@/types";
 
 const categoryIcon: Record<CitizenReportCategory, typeof ShieldAlert> = {
   Infrastructure: AlertTriangle,
@@ -45,7 +45,7 @@ const ReportIssuesPage = () => {
   const { user, submitReport, currentUserReports } = useApp();
   const [category, setCategory] = useState<CitizenReportCategory>("Infrastructure");
   const [description, setDescription] = useState("");
-  const [attachments, setAttachments] = useState([]);
+  const [attachments, setAttachments] = useState<ReportAttachment[]>([]);
   const [confirmedReport, setConfirmedReport] = useState<CitizenReport | null>(null);
   const [error, setError] = useState("");
 
@@ -259,7 +259,9 @@ function ReportHistoryItem({ report }: { report: CitizenReport }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="font-mono text-xs font-bold text-foreground">{report.referenceId}</p>
-            <Badge variant="outline" className="text-[10px]">{report.channel}</Badge>
+            <Badge variant="outline" className="text-[10px]">
+              {report.channel === "voice" ? "Filed by phone" : "Filed in app"}
+            </Badge>
           </div>
           <p className="text-sm text-foreground mt-2 line-clamp-2">{report.description}</p>
           <div className="flex flex-wrap gap-2 mt-3">

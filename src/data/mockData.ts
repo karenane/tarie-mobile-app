@@ -61,7 +61,7 @@ export const MOCK_POSTS: Post[] = [
     id: "v1",
     author: "Ebiere Doubra",
     authorAvatar: "ED",
-    content: "🔍 VERIFICATION: Visited the new Warri-Sapele road construction site today. Work is actively ongoing — 3 excavators on site, drainage being laid on both sides. This matches the government's Phase 2 timeline. Attaching photos and video evidence below.",
+    content: "🔍 VERIFICATION: Visited the new Warri-Sapele road construction site today. Work is actively ongoing: 3 excavators on site, drainage being laid on both sides. This matches the government's Phase 2 timeline. Attaching photos and video evidence below.",
     likes: 312,
     comments: 87,
     shares: 145,
@@ -172,7 +172,7 @@ export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: "dm1",
     title: "A Message to the People of Delta State",
-    content: "My fellow Deltans, I want to personally update you on our progress. In the last 90 days, we've completed 14 road projects, commissioned 3 new health centres, and enrolled 12,000 students in our free education programme. Your voices on Taré have been invaluable — keep the feedback coming. Together, we are building.",
+    content: "My fellow Deltans, I want to personally update you on our progress. In the last 90 days, we've completed 14 road projects, commissioned 3 new health centres, and enrolled 12,000 students in our free education programme. Your voices on Taré have been invaluable, keep the feedback coming. Together, we are building.",
     source: "Gov. Sheriff Oborevwori",
     sourceAvatar: "SO",
     sourceRole: "Governor, Delta State",

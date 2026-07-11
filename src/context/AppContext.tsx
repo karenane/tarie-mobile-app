@@ -1,13 +1,12 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from "react";
 import { MOCK_ANNOUNCEMENTS } from "@/data/mockData";
-import { createReceiptNotification, createReportFromApp, createReportFromVoice, normalizePhone } from "@/lib/reporting";
+import { createReceiptNotification, createReportFromApp, normalizePhone } from "@/lib/reporting";
+import { fetchReportsForPhone, pushAppReport, syncCitizen } from "@/lib/reportSync";
 import {
   Announcement,
   CitizenReport,
   ReportSubmissionInput,
   UserProfile,
-  VoiceIntakePayload,
-  VoiceIntakeResult,
 } from "@/types";
 
 interface AppContextType {
@@ -21,7 +20,7 @@ interface AppContextType {
   currentUserReports: CitizenReport[];
   announcements: Announcement[];
   submitReport: (input: ReportSubmissionInput) => CitizenReport;
-  processVoiceIntake: (payload: VoiceIntakePayload) => VoiceIntakeResult;
+  syncRemoteReports: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -32,6 +31,8 @@ const STORAGE_KEYS = {
   reports: "tarie:reports",
   announcements: "tarie:announcements",
 };
+
+const REMOTE_SYNC_INTERVAL_MS = 20_000;
 
 function readStoredValue<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -57,6 +58,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     readStoredValue(STORAGE_KEYS.announcements, MOCK_ANNOUNCEMENTS),
   );
 
+  const reportsRef = useRef(reports);
+  useEffect(() => {
+    reportsRef.current = reports;
+  }, [reports]);
+
   useEffect(() => writeStoredValue(STORAGE_KEYS.user, user), [user]);
   useEffect(() => writeStoredValue(STORAGE_KEYS.onboarded, isOnboarded), [isOnboarded]);
   useEffect(() => writeStoredValue(STORAGE_KEYS.reports, reports), [reports]);
@@ -71,10 +77,47 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     });
   }, [reports, user]);
 
-  const queueReceiptNotification = (report: CitizenReport) => {
+  const queueReceiptNotification = useCallback((report: CitizenReport) => {
     const notification = createReceiptNotification(report);
     setAnnouncements((prev) => [notification, ...prev.filter((item) => item.id !== notification.id)]);
-  };
+  }, []);
+
+  // Keep the shared report store aware of this registration so voice reports
+  // can be matched to it by phone number.
+  useEffect(() => {
+    if (user) void syncCitizen(user);
+  }, [user]);
+
+  // Cross-channel sync: pull reports filed through other channels (voice) for
+  // this phone number, add them to history, and surface the same receipt
+  // notification the in-app flow uses.
+  const syncRemoteReports = useCallback(async () => {
+    const phone = user?.phone;
+    if (!phone) return;
+    const remote = await fetchReportsForPhone(phone);
+    if (!remote) return;
+    const known = new Set(reportsRef.current.map((report) => report.referenceId));
+    const fresh = remote.filter((report) => !known.has(report.referenceId));
+    if (fresh.length === 0) return;
+    setReports((prev) => {
+      const existing = new Set(prev.map((report) => report.referenceId));
+      const additions = fresh.filter((report) => !existing.has(report.referenceId));
+      return additions.length ? [...additions, ...prev] : prev;
+    });
+    fresh.filter((report) => report.channel === "voice").forEach(queueReceiptNotification);
+  }, [user?.phone, queueReceiptNotification]);
+
+  useEffect(() => {
+    if (!user?.phone) return;
+    void syncRemoteReports();
+    const interval = window.setInterval(() => void syncRemoteReports(), REMOTE_SYNC_INTERVAL_MS);
+    const handleFocus = () => void syncRemoteReports();
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [user?.phone, syncRemoteReports]);
 
   const submitReport = (input: ReportSubmissionInput) => {
     if (!user) {
@@ -83,19 +126,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const report = createReportFromApp(input, user, reports);
     setReports((prev) => [report, ...prev]);
     queueReceiptNotification(report);
+    void pushAppReport(report);
     return report;
-  };
-
-  const processVoiceIntake = (payload: VoiceIntakePayload): VoiceIntakeResult => {
-    const matchedCitizen = Boolean(user?.phone && normalizePhone(user.phone) === normalizePhone(payload.callerPhoneNumber));
-    const report = createReportFromVoice(payload, matchedCitizen ? user : null, reports);
-    setReports((prev) => [report, ...prev]);
-    if (matchedCitizen) queueReceiptNotification(report);
-    return {
-      report,
-      matchedCitizen,
-      notificationQueued: matchedCitizen,
-    };
   };
 
   return (
@@ -111,7 +143,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         currentUserReports,
         announcements,
         submitReport,
-        processVoiceIntake,
+        syncRemoteReports,
       }}
     >
       {children}

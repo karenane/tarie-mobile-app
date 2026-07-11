@@ -50,5 +50,7 @@ describe("reporting", () => {
 
   it("normalizes Nigerian phone numbers for identity matching", () => {
     expect(normalizePhone("+234 800 000 0000")).toBe(normalizePhone("08000000000"));
+    expect(normalizePhone("814 736 7461")).toBe(normalizePhone("+234 814 736 7461"));
+    expect(normalizePhone("08147367461")).toBe(normalizePhone("8147367461"));
   });
 });

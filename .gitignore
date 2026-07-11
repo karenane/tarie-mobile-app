@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Local shared-data stand-in for the reporting API (replaced by a real database later)
+.tarie-data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

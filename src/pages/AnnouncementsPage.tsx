@@ -132,7 +132,7 @@ const AnnouncementsPage = () => {
                   {/* Footer: source for memos + recipient count */}
                   <div className="flex items-center gap-3 mt-2">
                     {!isDirect && (
-                      <p className="text-[10px] text-muted-foreground font-medium">— {ann.source}</p>
+                      <p className="text-[10px] text-muted-foreground font-medium">From {ann.source}</p>
                     )}
                     {ann.recipientCount && (
                       <span className="text-[10px] text-muted-foreground flex items-center gap-1 ml-auto">

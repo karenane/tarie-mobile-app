@@ -22,7 +22,7 @@ const slides = [
   {
     image: "/images/splash-4.png",
     title: "Know Your Leaders",
-    subtitle: "Access profiles of every government official — from ward leaders to the presidency.",
+    subtitle: "Access profiles of every government official, from ward leaders to the presidency.",
   },
 ];
 

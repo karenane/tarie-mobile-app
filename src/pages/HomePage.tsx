@@ -370,7 +370,7 @@ const HomePage = () => {
               <span className="text-xs text-white/70 font-medium">+247 active</span>
             </div>
             <p className="text-white font-bold text-base">Start a Community Conversation</p>
-            <p className="text-white/60 text-xs mt-0.5">Create speaking groups to discuss issues that matter — infrastructure, education, security and more.</p>
+            <p className="text-white/60 text-xs mt-0.5">Create speaking groups to discuss issues that matter: infrastructure, education, security and more.</p>
             <button
               onClick={() => setShowCompose(true)}
               className="mt-3 bg-white text-primary font-semibold text-xs px-5 py-2.5 rounded-full"

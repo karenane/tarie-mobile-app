@@ -1,4 +1,4 @@
-import { VoiceIntakePayload } from "@/types";
+import type { VoiceIntakePayload } from "@/types";
 
 export const VOICE_INTAKE_ENDPOINT = "/api/reports/voice-intake";
 

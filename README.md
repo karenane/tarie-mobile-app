@@ -1,5 +1,16 @@
 # Welcome to your Lovable project
 
+## Reporting architecture
+
+The Report Anything feature files citizen reports through two channels that share one intake pipeline:
+
+- **In-app**: the `/reports` page collects category, description, and media, auto-fills the registered state and LGA, and files the report through `src/lib/reporting.ts` (classification, severity, reference ID, receipt notification).
+- **Voice**: a phone-based agent (Voiceflow, Retell AI, or Yellow.ai, undecided) posts a structured payload to `POST /api/reports/voice-intake`. The endpoint is provider agnostic and runs the exact same logic. See `docs/voice-integration.md` for the contract and `docs/voice-conversation-design.md` for the call script.
+
+Cross-channel sync matches reports to citizens by normalized phone number: a report filed by phone appears in the app's report history with the same direct receipt notification. Both channels write to a shared store (`.tarie-data/db.json` locally, mounted by `server/apiPlugin.ts` on the Vite dev and preview servers) that stands in for the future shared database the Governance Intelligence Dashboard will read. `GET /api/zones` exposes the proposed per-LGA zone aggregation (Stable, Elevated, Critical); the final aggregation contract still needs confirming against the dashboard repo.
+
+To demo the voice channel without a phone number, open `/voice-demo?voicePreview=true` after onboarding. Run `npm test` for the reporting and intake test suite.
+
 ## Project info
 
 **URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID

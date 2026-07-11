@@ -13,7 +13,7 @@ const onboardingSteps = ["auth", "name", "country", "state", "lga", "ward"] as c
 // Wards are generated per-LGA since the dataset only carries LGAs.
 const WARDS_PER_LGA = 12;
 const generateWards = (lga: string) =>
-  Array.from({ length: WARDS_PER_LGA }, (_, i) => `${lga} — Ward ${i + 1}`);
+  Array.from({ length: WARDS_PER_LGA }, (_, i) => `${lga} Ward ${i + 1}`);
 
 const Onboarding = () => {
   const [authMode, setAuthMode] = useState<AuthMode>("signup");
@@ -83,7 +83,7 @@ const Onboarding = () => {
         country: "Nigeria",
         state: "Lagos",
         lga: "Ikeja",
-        ward: "Ikeja — Ward 1",
+        ward: "Ikeja Ward 1",
         joinedDate: new Date().toLocaleDateString(),
       });
       setIsOnboarded(true);
