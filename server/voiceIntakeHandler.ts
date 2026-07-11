@@ -11,7 +11,7 @@ export interface JsonResult {
 // the same payload shape here (see docs/voice-integration.md). This handler is
 // the single voice entry point and reuses the exact classification, reference
 // ID, and zone-input logic used by the in-app report flow.
-export function handleVoiceIntake(rawPayload: unknown, store: TarieStore): JsonResult {
+export async function handleVoiceIntake(rawPayload: unknown, store: TarieStore): Promise<JsonResult> {
   let payload;
   try {
     payload = normalizeVoiceIntakePayload(rawPayload);
@@ -22,9 +22,9 @@ export function handleVoiceIntake(rawPayload: unknown, store: TarieStore): JsonR
     };
   }
 
-  const matchedCitizen = store.findCitizenByPhone(payload.callerPhoneNumber);
-  const report = createReportFromVoice(payload, matchedCitizen, store.listAllReports());
-  store.addReport(report, payload.providerMetadata);
+  const matchedCitizen = await store.findCitizenByPhone(payload.callerPhoneNumber);
+  const report = createReportFromVoice(payload, matchedCitizen, await store.listAllReports());
+  await store.addReport(report, payload.providerMetadata);
 
   // The receipt notification itself is queued by the app when it syncs this
   // report down; the flag tells the voice agent whether that will happen.

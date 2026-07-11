@@ -12,8 +12,13 @@ dist
 dist-ssr
 *.local
 
-# Local shared-data stand-in for the reporting API (replaced by a real database later)
+# Local shared-data fallback for the reporting API (Supabase is used when configured)
 .tarie-data/
+
+# Environment files (commit .env.example only)
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*

@@ -13,7 +13,7 @@ const ZONE_COLOR: Record<LgaZoneStatus, "green" | "yellow" | "red"> = {
 
 const ZONE_WINDOW_DAYS = 7;
 
-export function handleCitizenSync(rawBody: unknown, store: TarieStore): JsonResult {
+export async function handleCitizenSync(rawBody: unknown, store: TarieStore): Promise<JsonResult> {
   if (!rawBody || typeof rawBody !== "object") {
     return { status: 400, body: { error: "Citizen sync payload must be an object." } };
   }
@@ -21,11 +21,11 @@ export function handleCitizenSync(rawBody: unknown, store: TarieStore): JsonResu
   if (!profile.name || !profile.state || !profile.lga) {
     return { status: 400, body: { error: "Citizen sync requires name, state, and lga." } };
   }
-  const citizen = store.upsertCitizen(profile);
+  const citizen = await store.upsertCitizen(profile);
   return { status: 200, body: { id: citizen.id, normalizedPhone: citizen.normalizedPhone } };
 }
 
-export function handleReportSync(rawBody: unknown, store: TarieStore): JsonResult {
+export async function handleReportSync(rawBody: unknown, store: TarieStore): Promise<JsonResult> {
   if (!rawBody || typeof rawBody !== "object") {
     return { status: 400, body: { error: "Report sync payload must be an object." } };
   }
@@ -33,23 +33,23 @@ export function handleReportSync(rawBody: unknown, store: TarieStore): JsonResul
   if (!report.referenceId || !report.description || !report.channel) {
     return { status: 400, body: { error: "Report sync requires referenceId, description, and channel." } };
   }
-  const added = store.addReport(report);
+  const added = await store.addReport(report);
   return { status: 200, body: { stored: true, added } };
 }
 
-export function handleListReports(phone: string | null, store: TarieStore): JsonResult {
+export async function handleListReports(phone: string | null, store: TarieStore): Promise<JsonResult> {
   if (!phone) {
     return { status: 400, body: { error: "The phone query parameter is required." } };
   }
-  return { status: 200, body: { reports: store.listReportsByPhone(phone) } };
+  return { status: 200, body: { reports: await store.listReportsByPhone(phone) } };
 }
 
 // Stand-in zone aggregation over the shared store. This is the shape proposed
 // for the Governance Intelligence Dashboard; the final aggregation contract
 // still needs to be confirmed against that repo, where zone status is
 // currently hardcoded mock data.
-export function handleZoneSummary(store: TarieStore): JsonResult {
-  const reports = store.listAllReports();
+export async function handleZoneSummary(store: TarieStore): Promise<JsonResult> {
+  const reports = await store.listAllReports();
   const now = new Date();
   const windowStart = now.getTime() - ZONE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 
