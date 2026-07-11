@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Headphones, Info, PhoneCall, RotateCcw } from "lucide-react";
+import { ArrowRight, ChevronLeft, Headphones, Info, PhoneCall, RotateCcw } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -264,6 +264,13 @@ const VoiceDemoPage = () => {
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="bg-gradient-to-br from-primary/5 via-background to-accent/5 px-5 pt-12 pb-4">
+        <button
+          type="button"
+          onClick={() => navigate("/reports")}
+          className="flex items-center gap-1 text-muted-foreground text-sm mb-3 focus-ring rounded"
+        >
+          <ChevronLeft size={16} /> Back
+        </button>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-lg font-bold text-foreground">Voice Reporting Preview</h1>

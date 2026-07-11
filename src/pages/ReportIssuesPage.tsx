@@ -81,15 +81,38 @@ const ReportIssuesPage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="bg-gradient-to-br from-primary/5 via-background to-accent/5 px-5 pt-12 pb-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="text-lg font-bold text-foreground">Report Anything</h1>
-            <p className="text-[10px] text-muted-foreground tracking-wide uppercase">Civic issue intake</p>
+      <div className="bg-gradient-to-br from-primary/5 via-background to-accent/5">
+        <div className="px-5 pt-12 pb-2">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h1 className="text-lg font-bold text-foreground">Report Anything</h1>
+              <p className="text-[10px] text-muted-foreground tracking-wide uppercase">Civic issue intake</p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+              <ShieldAlert size={20} />
+            </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-            <ShieldAlert size={20} />
-          </div>
+        </div>
+        <div className="px-5 py-3 flex gap-2 overflow-x-auto no-scrollbar">
+          {CITIZEN_REPORT_CATEGORIES.map((item) => {
+            const Icon = categoryIcon[item.value];
+            const selected = category === item.value;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setCategory(item.value)}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-all border shrink-0 ${
+                  selected
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "glass-card text-muted-foreground border-border"
+                }`}
+              >
+                <Icon size={12} />
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -146,37 +169,6 @@ const ReportIssuesPage = () => {
         )}
 
         <section className="glass-card-strong rounded-2xl p-4 space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Category</p>
-              <p className="text-[10px] text-muted-foreground">Slide to see more</p>
-            </div>
-            <div className="flex gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
-              {CITIZEN_REPORT_CATEGORIES.map((item) => {
-                const Icon = categoryIcon[item.value];
-                const selected = category === item.value;
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    onClick={() => setCategory(item.value)}
-                    className={`text-left rounded-xl border p-3 transition-all min-h-[92px] w-[150px] shrink-0 snap-start ${
-                      selected ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <Icon size={17} />
-                      <span className="text-sm font-bold">{item.label}</span>
-                    </div>
-                    <p className={`text-[11px] leading-snug ${selected ? "text-primary-foreground/75" : "text-muted-foreground"}`}>
-                      {item.helper}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <div>
             <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 block">
               Description
