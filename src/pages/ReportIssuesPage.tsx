@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   Camera,
@@ -7,7 +8,7 @@ import {
   ChevronRight,
   Clock,
   FileVideo,
-  MapPin,
+  Headphones,
   PhoneCall,
   ShieldAlert,
   Trash2,
@@ -42,7 +43,8 @@ const zoneClass: Record<LgaZoneStatus, string> = {
 };
 
 const ReportIssuesPage = () => {
-  const { user, submitReport, currentUserReports } = useApp();
+  const navigate = useNavigate();
+  const { submitReport, currentUserReports } = useApp();
   const [category, setCategory] = useState<CitizenReportCategory>("Infrastructure");
   const [description, setDescription] = useState("");
   const [attachments, setAttachments] = useState<ReportAttachment[]>([]);
@@ -92,6 +94,21 @@ const ReportIssuesPage = () => {
       </div>
 
       <div className="px-5 pt-4 space-y-4">
+        <button
+          type="button"
+          onClick={() => navigate("/voice-demo?voicePreview=true")}
+          className="w-full text-left glass-card-strong rounded-2xl p-4 flex items-center gap-3 transition-all hover:border-primary/40"
+        >
+          <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+            <Headphones size={20} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-foreground">AI Voice Chat</p>
+            <p className="text-xs text-muted-foreground mt-0.5">File your report through a guided voice call instead of typing.</p>
+          </div>
+          <ChevronRight size={18} className="text-muted-foreground shrink-0" />
+        </button>
+
         {confirmedReport && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -130,8 +147,11 @@ const ReportIssuesPage = () => {
 
         <section className="glass-card-strong rounded-2xl p-4 space-y-4">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Category</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Category</p>
+              <p className="text-[10px] text-muted-foreground">Slide to see more</p>
+            </div>
+            <div className="flex gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-1 px-1">
               {CITIZEN_REPORT_CATEGORIES.map((item) => {
                 const Icon = categoryIcon[item.value];
                 const selected = category === item.value;
@@ -140,7 +160,7 @@ const ReportIssuesPage = () => {
                     key={item.value}
                     type="button"
                     onClick={() => setCategory(item.value)}
-                    className={`text-left rounded-xl border p-3 transition-all min-h-[92px] ${
+                    className={`text-left rounded-xl border p-3 transition-all min-h-[92px] w-[150px] shrink-0 snap-start ${
                       selected ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"
                     }`}
                   >
@@ -200,15 +220,6 @@ const ReportIssuesPage = () => {
                 ))}
               </div>
             )}
-          </div>
-
-          <div className="rounded-2xl bg-background/60 border border-border p-3 flex items-start gap-3">
-            <MapPin size={18} className="text-primary mt-0.5 shrink-0" />
-            <div>
-              <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Registered location</p>
-              <p className="text-sm font-semibold text-foreground mt-0.5">{user?.lga}, {user?.state}</p>
-              {user?.ward && <p className="text-xs text-muted-foreground mt-0.5">{user.ward}</p>}
-            </div>
           </div>
 
           {error && <p className="text-xs text-destructive font-medium">{error}</p>}

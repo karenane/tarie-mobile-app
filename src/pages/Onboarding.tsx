@@ -5,10 +5,10 @@ import { useApp } from "@/context/AppContext";
 import { COUNTRIES } from "@/data/mockData";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ChevronRight, ChevronLeft, MapPin, User, Globe, Building, Phone, Search, Check, Navigation } from "lucide-react";
+import { ChevronRight, ChevronLeft, Phone, Search, Check } from "lucide-react";
 
 type AuthMode = "signin" | "signup";
-const onboardingSteps = ["auth", "name", "country", "state", "lga", "ward"] as const;
+const onboardingSteps = ["auth", "name", "state", "lga", "ward"] as const;
 
 // Wards are generated per-LGA since the dataset only carries LGAs.
 const WARDS_PER_LGA = 12;
@@ -20,22 +20,19 @@ const Onboarding = () => {
   const [step, setStep] = useState(0);
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
-  const [country, setCountry] = useState("");
   const [state, setState] = useState("");
   const [lga, setLga] = useState("");
   const [ward, setWard] = useState("");
-  const [countrySearch, setCountrySearch] = useState("");
   const [stateSearch, setStateSearch] = useState("");
   const [lgaSearch, setLgaSearch] = useState("");
   const [wardSearch, setWardSearch] = useState("");
   const navigate = useNavigate();
   const { setUser, setIsOnboarded } = useApp();
 
+  // Country selection was removed from the flow; registration is Nigeria-first.
+  const country = "Nigeria";
   const selectedCountry = COUNTRIES.find((c) => c.name === country);
   const selectedState = selectedCountry?.states.find((s) => s.name === state);
-  const filteredCountries = COUNTRIES.filter((c) =>
-    c.name.toLowerCase().includes(countrySearch.toLowerCase())
-  );
   const filteredStates = selectedCountry?.states.filter((s) =>
     s.name.toLowerCase().includes(stateSearch.toLowerCase())
   ) || [];
@@ -47,15 +44,14 @@ const Onboarding = () => {
     w.toLowerCase().includes(wardSearch.toLowerCase())
   );
 
-  const LAST_STEP = 5;
+  const LAST_STEP = 4;
 
   const canProceed = () => {
     if (step === 0) return phone.replace(/\D/g, "").length >= 10;
     if (step === 1) return name.trim().length >= 2;
-    if (step === 2) return country !== "";
-    if (step === 3) return state !== "";
-    if (step === 4) return lga !== "";
-    if (step === 5) return ward !== "";
+    if (step === 2) return state !== "";
+    if (step === 3) return lga !== "";
+    if (step === 4) return ward !== "";
     return false;
   };
 
@@ -106,37 +102,11 @@ const Onboarding = () => {
     if (step > 0) setStep(step - 1);
   };
 
-  const totalSteps = authMode === "signin" ? 1 : 6;
-
   // Steps with scrollable lists need pinned button
-  const isListStep = step === 2 || step === 3 || step === 4 || step === 5;
+  const isListStep = step === 2 || step === 3 || step === 4;
 
   return (
-    <div className="h-screen bg-background flex flex-col relative">
-      {/* Top bar */}
-      <div className="px-6 pt-8 pb-2 flex items-center gap-3 flex-shrink-0">
-        <div>
-          <h2 className="text-base font-bold text-foreground leading-none">Taré</h2>
-          <p className="text-[9px] text-muted-foreground tracking-widest uppercase">Development Reimagined</p>
-        </div>
-      </div>
-
-      {/* Progress (only for signup) */}
-      {authMode === "signup" && (
-        <div className="px-6 pt-4 pb-2 flex-shrink-0">
-          <div className="flex gap-1.5">
-            {Array.from({ length: totalSteps }).map((_, i) => (
-              <div
-                key={i}
-                className={`h-1 flex-1 rounded-full transition-all duration-500 ${
-                  i <= step ? "bg-primary" : "bg-muted"
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
+    <div className="h-screen bg-background flex flex-col relative pt-10">
       {/* Back button */}
       {step > 0 && (
         <button onClick={handleBack} className="px-6 py-2 self-start flex items-center gap-1 text-muted-foreground text-sm flex-shrink-0">
@@ -229,9 +199,6 @@ const Onboarding = () => {
             {step === 1 && (
               <>
                 <div className="py-6">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-                    <User className="text-primary" size={28} />
-                  </div>
                   <h1 className="text-2xl font-bold text-foreground">What's your name?</h1>
                   <p className="text-muted-foreground mt-1 text-sm">Let's get to know you</p>
                 </div>
@@ -245,50 +212,10 @@ const Onboarding = () => {
               </>
             )}
 
-            {/* Step 2: Country */}
-            {step === 2 && (
+            {/* Step 2: State */}
+            {step === 2 && selectedCountry && (
               <div className="flex flex-col min-h-0 flex-1">
                 <div className="py-6 flex-shrink-0">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-                    <Globe className="text-primary" size={28} />
-                  </div>
-                  <h1 className="text-2xl font-bold text-foreground">Select your country</h1>
-                  <p className="text-muted-foreground mt-1 text-sm">We'll show you relevant civic info</p>
-                </div>
-                <div className="relative flex-shrink-0 mb-3">
-                  <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    placeholder="Search country..."
-                    value={countrySearch}
-                    onChange={(e) => setCountrySearch(e.target.value)}
-                    className="h-12 pl-11 bg-card rounded-2xl"
-                    autoFocus
-                  />
-                </div>
-                <div className="flex-1 overflow-y-auto no-scrollbar space-y-2 pb-2">
-                  {filteredCountries.map((c) => (
-                    <button
-                      key={c.code}
-                      onClick={() => { setCountry(c.name); setState(""); setLga(""); setStateSearch(""); setLgaSearch(""); }}
-                      className={`w-full text-left px-4 py-3.5 rounded-2xl transition-all flex items-center justify-between ${
-                        country === c.name ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted border border-border"
-                      }`}
-                    >
-                      <span className="font-medium">{c.name}</span>
-                      {country === c.name && <Check size={18} />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Step 3: State */}
-            {step === 3 && selectedCountry && (
-              <div className="flex flex-col min-h-0 flex-1">
-                <div className="py-6 flex-shrink-0">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-                    <Building className="text-primary" size={28} />
-                  </div>
                   <h1 className="text-2xl font-bold text-foreground">Select your state</h1>
                   <p className="text-muted-foreground mt-1 text-sm">Narrow down to your region</p>
                 </div>
@@ -319,13 +246,10 @@ const Onboarding = () => {
               </div>
             )}
 
-            {/* Step 4: LGA */}
-            {step === 4 && selectedState && (
+            {/* Step 3: LGA */}
+            {step === 3 && selectedState && (
               <div className="flex flex-col min-h-0 flex-1">
                 <div className="py-6 flex-shrink-0">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-                    <MapPin className="text-primary" size={28} />
-                  </div>
                   <h1 className="text-2xl font-bold text-foreground">Select your LGA</h1>
                   <p className="text-muted-foreground mt-1 text-sm">Almost there! Pick your local government</p>
                 </div>
@@ -356,13 +280,10 @@ const Onboarding = () => {
               </div>
             )}
 
-            {/* Step 5: Ward */}
-            {step === 5 && lga && (
+            {/* Step 4: Ward */}
+            {step === 4 && lga && (
               <div className="flex flex-col min-h-0 flex-1">
                 <div className="py-6 flex-shrink-0">
-                  <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
-                    <Navigation className="text-primary" size={26} />
-                  </div>
                   <p className="label-eyebrow mb-2">{lga} · Local Government Area</p>
                   <h1 className="text-2xl font-semibold text-foreground tracking-tight">Select your ward</h1>
                   <p className="text-muted-foreground mt-1 text-sm">Pinpoint your constituency for hyper-local signal</p>
