@@ -139,7 +139,7 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-neutral-950 text-foreground;
     font-feature-settings: 'ss01', 'cv11';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -149,6 +149,29 @@
     font-family: 'National 2', system-ui, sans-serif;
     font-weight: 700;
     letter-spacing: -0.012em;
+  }
+}
+
+.mobile-frame {
+  max-width: 375px;
+  margin-left: auto;
+  margin-right: auto;
+  min-height: 812px;
+  height: 100dvh;
+  background-color: hsl(var(--background));
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-shadow: 0 0 0 1px hsl(var(--border));
+}
+
+@media (min-width: 768px) {
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    background-color: #0a0a0a;
   }
 }
 
