@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, MessageCircle, Share2, Plus, Image, FileText, Video, Send, Shield, ShieldAlert, ShieldCheck, Globe, Building, MapPin, Filter, Bell, X, TrendingUp, Users } from "lucide-react";
+import { Heart, MessageCircle, Share2, Plus, Image, FileText, Video, Send, Shield, ShieldAlert, ShieldCheck, Globe, Building, MapPin, Filter, X, TrendingUp } from "lucide-react";
 import { MOCK_POSTS } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
 import { Post } from "@/types";
@@ -113,61 +113,6 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20" ref={scrollRef}>
-      {/* Hero Header */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/95 to-primary/80">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/3" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white rounded-full translate-y-1/2 -translate-x-1/4" />
-        </div>
-
-        <div className="relative z-10 px-5 pt-12 pb-6">
-          {/* Brand */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20">
-                <svg viewBox="0 0 64 64" className="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M32 6L56 16V40C56 50 32 58 32 58C32 58 8 50 8 40V16L32 6Z" fill="#E5B547"/>
-                  <path d="M32 12L48 19V38C48 45 32 51 32 51C32 51 16 45 16 38V19L32 12Z" fill="#ECE4D2"/>
-                  <path d="M26 34L30 38L38 28" stroke="#2d8a5e" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <div>
-                <p className="text-[10px] text-white/60 font-semibold uppercase tracking-widest">Development Reimagined</p>
-                <h1 className="text-white font-bold text-lg leading-tight">Tarié</h1>
-              </div>
-            </div>
-            <button className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center border border-white/20 relative">
-              <Bell size={18} className="text-white" />
-              <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-red-400 rounded-full border-2 border-primary" />
-            </button>
-          </div>
-
-          {/* Greeting */}
-          <div className="mb-5">
-            <p className="text-white/70 text-sm font-medium mb-1">Good {new Date().getHours() < 12 ? "Morning" : new Date().getHours() < 17 ? "Afternoon" : "Evening"}</p>
-            <h2 className="text-white text-2xl font-bold leading-tight">{user?.name || "Citizen"}</h2>
-          </div>
-
-          {/* Quick Stats */}
-          <div className="grid grid-cols-3 gap-2.5">
-            {[
-              { label: "Reports", value: "12", icon: Shield, trend: "+2 this week" },
-              { label: "Engaged", value: "48", icon: Users, trend: "Active" },
-              { label: "Verified", value: "8", icon: ShieldCheck, trend: "93% accuracy" },
-            ].map((stat) => (
-              <div key={stat.label} className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10">
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  <stat.icon size={14} className="text-white/80" />
-                  <span className="text-white/70 text-[10px] font-medium uppercase tracking-wider">{stat.label}</span>
-                </div>
-                <p className="text-white text-xl font-bold leading-none">{stat.value}</p>
-                <p className="text-white/50 text-[9px] mt-1">{stat.trend}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* Filters */}
       <div className="px-5 py-3 bg-background/80 backdrop-blur-sm sticky top-0 z-30 border-b border-border/50">
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
