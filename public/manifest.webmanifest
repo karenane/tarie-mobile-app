@@ -1,0 +1,21 @@
+{
+  "name": "Tarié - Development Reimagined",
+  "short_name": "Tarié",
+  "description": "Bridge the gap between citizens and government. Report civic issues, track projects, verify initiatives, and stay informed.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ECE4D2",
+  "theme_color": "#E5B547",
+  "icons": [
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
