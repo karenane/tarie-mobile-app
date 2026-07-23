@@ -148,18 +148,6 @@ const HomePage = () => {
       {!showCompose && (
         <div className="px-5 py-3 space-y-3">
           <button
-            onClick={() => navigate("/reports")}
-            className="w-full bg-primary text-primary-foreground rounded-2xl p-4 flex items-center gap-3 text-left"
-          >
-            <div className="w-10 h-10 rounded-full bg-primary-foreground/15 flex items-center justify-center">
-              <ShieldAlert size={20} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold">Report Anything</p>
-              <p className="text-xs text-primary-foreground/75 mt-0.5">Infrastructure, security, health, education, or other civic issues</p>
-            </div>
-          </button>
-          <button
             onClick={() => setShowCompose(true)}
             className="w-full bg-card border border-border rounded-2xl p-4 flex items-center gap-3"
           >
