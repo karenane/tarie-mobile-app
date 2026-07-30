@@ -1,295 +1,323 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Info, Mic, MicOff, PhoneCall, RotateCcw, Send, Volume2 } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import BottomNav from "@/components/BottomNav";
-import { useApp } from "@/context/AppContext";
-import { VOICE_INTAKE_ENDPOINT } from "@/lib/voiceIntakeEndpoint";
-import { DashboardReportCategory, LgaZoneStatus, ReportSeverity, VoiceIntakeLocation, VoiceIntakePayload } from "@/types";
+'use client'
 
-type ConversationState = "idle" | "greeting" | "category" | "description" | "location" | "confirm" | "submitting" | "closing" | "complete" | "repair";
+import { useEffect, useRef, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowLeft, Info, Mic, MicOff, PhoneCall, RotateCcw, Send, Volume2 } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import BottomNav from '@/components/BottomNav'
+import { useApp } from '@/context/AppContext'
+import { VOICE_INTAKE_ENDPOINT } from '@/lib/voiceIntakeEndpoint'
+import { DashboardReportCategory, LgaZoneStatus, ReportSeverity, VoiceIntakeLocation, VoiceIntakePayload } from '@/types'
+import { VoiceCompanion } from '@/components/VoiceCompanion'
+import { useTheme } from 'next-themes'
+
+type ConversationState = 'idle' | 'greeting' | 'category' | 'description' | 'location' | 'confirm' | 'submitting' | 'closing' | 'complete' | 'repair'
 
 interface Message {
-  id: string;
-  speaker: "agent" | "caller";
-  text: string;
-  timestamp: Date;
+  id: string
+  speaker: 'agent' | 'caller'
+  text: string
+  timestamp: Date
 }
 
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
-  Infrastructure: ["drain", "road", "bridge", "pipe", "water", "electricity", "light", "gutter", "culvert", "infrastructure", "pothole", "street", "housing", "toilet", "waste", "garbage"],
-  Security: ["theft", "robbery", "attack", "security", "criminal", "burglar", "steal", "thief", "crime", "murder", "assault", "kidnap", "bandit"],
-  Health: ["hospital", "health", "sick", "disease", "malaria", "cholera", "medical", "doctor", "clinic", "patient", "illness", "medicine", "outbreak"],
-  Education: ["school", "education", "teacher", "student", "learning", "class", "exam", "university", "college", "academic"],
-  Emergency: ["emergency", "fire", "accident", "flood", "collapse", "urgent", "rescue", "trapped", "disaster"],
-  Corruption: ["corrupt", "bribe", "embezzle", "fraud", "steal public", "misuse"],
-  Safety: ["safety", "dangerous", "hazard", "fire", "explosion", "chemical", "toxic"],
-};
+  Infrastructure: ['drain', 'road', 'bridge', 'pipe', 'water', 'electricity', 'light', 'gutter', 'culvert', 'infrastructure', 'pothole', 'street', 'housing', 'toilet', 'waste', 'garbage'],
+  Security: ['theft', 'robbery', 'attack', 'security', 'criminal', 'burglar', 'steal', 'thief', 'crime', 'murder', 'assault', 'kidnap', 'bandit'],
+  Health: ['hospital', 'health', 'sick', 'disease', 'malaria', 'cholera', 'medical', 'doctor', 'clinic', 'patient', 'illness', 'medicine', 'outbreak'],
+  Education: ['school', 'education', 'teacher', 'student', 'learning', 'class', 'exam', 'university', 'college', 'academic'],
+  Emergency: ['emergency', 'fire', 'accident', 'flood', 'collapse', 'urgent', 'rescue', 'trapped', 'disaster'],
+  Corruption: ['corrupt', 'bribe', 'embezzle', 'fraud', 'steal public', 'misuse'],
+  Safety: ['safety', 'dangerous', 'hazard', 'fire', 'explosion', 'chemical', 'toxic'],
+}
 
 const severityClass: Record<ReportSeverity, string> = {
-  low: "bg-muted text-muted-foreground border-border",
-  medium: "bg-primary/10 text-primary border-primary/30",
-  high: "bg-amber-500/15 text-amber-700 border-amber-500/30",
-  critical: "bg-destructive/10 text-destructive border-destructive/30",
-};
+  low: 'bg-muted text-muted-foreground border-border',
+  medium: 'bg-primary/10 text-primary border-primary/30',
+  high: 'bg-amber-500/15 text-amber-700 border-amber-500/30',
+  critical: 'bg-destructive/10 text-destructive border-destructive/30',
+}
 
 const zoneClass: Record<LgaZoneStatus, string> = {
-  Stable: "bg-green-700/10 text-green-700 border-green-700/30",
-  Elevated: "bg-amber-500/15 text-amber-700 border-amber-500/30",
-  Critical: "bg-destructive/10 text-destructive border-destructive/30",
-};
+  Stable: 'bg-green-700/10 text-green-700 border-green-700/30',
+  Elevated: 'bg-amber-500/15 text-amber-700 border-amber-500/30',
+  Critical: 'bg-destructive/10 text-destructive border-destructive/30',
+}
 
 function classifyCategory(transcript: string): string {
-  const lower = transcript.toLowerCase();
-  let best: { category: string; score: number } | null = null;
+  const lower = transcript.toLowerCase()
+  let best: { category: string; score: number } | null = null
   for (const [category, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
-    const score = keywords.reduce((acc, kw) => acc + (lower.includes(kw) ? 1 : 0), 0);
+    const score = keywords.reduce((acc, kw) => acc + (lower.includes(kw) ? 1 : 0), 0)
     if (score > 0 && (!best || score > best.score)) {
-      best = { category, score };
+      best = { category, score }
     }
   }
-  return best?.category ?? "Other";
+  return best?.category ?? 'Other'
 }
 
 function chunkReferenceId(referenceId: string) {
   return referenceId
-    .split("-")
+    .split('-')
     .map((part) => (/^\d+$/.test(part) ? part : part.replace(/([A-Za-z])/g, "$1 ").replace(/\s+/g, " ").trim()))
-    .join(", ");
+    .join(", ")
 }
 
 interface VoiceResponse {
-  referenceId: string;
-  matchedCitizen: boolean;
-  category: DashboardReportCategory;
-  severity: ReportSeverity;
-  estimatedLgaZoneStatus: LgaZoneStatus;
-  notificationQueued: boolean;
+  referenceId: string
+  matchedCitizen: boolean
+  category: DashboardReportCategory
+  severity: ReportSeverity
+  estimatedLgaZoneStatus: LgaZoneStatus
+  notificationQueued: boolean
 }
 
 const VoiceDemoPage = () => {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const { user, syncRemoteReports } = useApp();
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const { user, syncRemoteReports } = useApp()
+  const [messages, setMessages] = useState<Message[]>([])
+  const [state, setState] = useState<ConversationState>('idle')
+  const [callerPhone, setCallerPhone] = useState('')
+  const [interimTranscript, setInterimTranscript] = useState('')
+  const [isListening, setIsListening] = useState(false)
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const [response, setResponse] = useState<VoiceResponse | null>(null)
+  const [error, setError] = useState('')
+  const [liveCategory, setLiveCategory] = useState<string>('')
+  const [liveDescription, setLiveDescription] = useState<string>('')
+  const [liveLocation, setLiveLocation] = useState<VoiceIntakeLocation>({})
+  const [repairCount, setRepairCount] = useState(0)
+  const [isMicHeld, setIsMicHeld] = useState(false)
+  const [amplitude, setAmplitude] = useState(0)
+  const [animationState, setAnimationState] = useState<'idle' | 'listening' | 'thinking' | 'speaking' | 'idle-reactive' | 'thinking-reactive' | 'speaking-reactive' | 'idle-static' | 'listening-static' | 'thinking-static' | 'speaking-static'>()
 
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [state, setState] = useState<ConversationState>("idle");
-  const [callerPhone, setCallerPhone] = useState("");
-  const [interimTranscript, setInterimTranscript] = useState("");
-  const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [response, setResponse] = useState<VoiceResponse | null>(null);
-  const [error, setError] = useState("");
-  const [liveCategory, setLiveCategory] = useState<string>("");
-  const [liveDescription, setLiveDescription] = useState<string>("");
-  const [liveLocation, setLiveLocation] = useState<VoiceIntakeLocation>({});
-  const [repairCount, setRepairCount] = useState(0);
-  const [isMicHeld, setIsMicHeld] = useState(false);
+  const recognitionRef = useRef<SpeechRecognition | null>(null)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const synthRef = useRef(window.speechSynthesis)
+  const theme = useTheme()
 
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const synthRef = useRef(window.speechSynthesis);
+  // Handle reduce motion preference
+  const prefersReducedMotion = typeof window !== 'undefined' && 
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   useEffect(() => {
     if (searchParams.get("voicePreview") !== "true") {
-      navigate("/home", { replace: true });
+      navigate("/home", { replace: true })
     }
-  }, [searchParams, navigate]);
+  }, [searchParams, navigate])
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, interimTranscript]);
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+  }, [messages, interimTranscript])
 
   const addMessage = (speaker: "agent" | "caller", text: string) => {
-    setMessages((prev) => [...prev, { id: `${Date.now()}-${Math.random()}`, speaker, text, timestamp: new Date() }]);
-  };
+    setMessages((prev) => [...prev, { id: `${Date.now()}-${Math.random()}`, speaker, text, timestamp: new Date() }])
+  }
 
   const speak = (text: string): Promise<void> => {
     return new Promise((resolve) => {
       if (!synthRef.current) {
-        resolve();
-        return;
+        resolve()
+        return
       }
-      synthRef.current.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.95;
-      utterance.pitch = 1;
-      utterance.volume = 1;
-      utterance.onstart = () => setIsSpeaking(true);
+      synthRef.current.cancel()
+      const utterance = new SpeechSynthesisUtterance(text)
+      utterance.rate = 0.95
+      utterance.pitch = 1
+      utterance.volume = 1
+      utterance.onstart = () => setIsSpeaking(true)
       utterance.onend = () => {
-        setIsSpeaking(false);
-        resolve();
-      };
+        setIsSpeaking(false)
+        resolve()
+      }
       utterance.onerror = () => {
-        setIsSpeaking(false);
-        resolve();
-      };
-      synthRef.current.speak(utterance);
-    });
-  };
+        setIsSpeaking(false)
+        resolve()
+      }
+      synthRef.current.speak(utterance)
+    })
+  }
 
   const startRecognition = () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) {
-      setError("Speech recognition is not supported in this browser. Please use Chrome or Edge.");
-      return;
+      setError("Speech recognition is not supported in this browser. Please use Chrome or Edge.")
+      return
     }
 
-    const recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = "en-NG";
+    const recognition = new SpeechRecognition()
+    recognition.continuous = false
+    recognition.interimResults = true
+    recognition.lang = "en-NG"
 
-    recognition.onstart = () => setIsListening(true);
+    recognition.onstart = () => {
+      setIsListening(true)
+      setAnimationState('listening')
+    }
+
     recognition.onresult = (event) => {
-      let interim = "";
-      let final = "";
+      let interim = ""
+      let final = ""
       for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i][0].transcript;
+        const transcript = event.results[i][0].transcript
         if (event.results[i].isFinal) {
-          final += transcript;
+          final += transcript
         } else {
-          interim += transcript;
+          interim += transcript
         }
       }
-      setInterimTranscript(interim);
+      setInterimTranscript(interim)
       if (final) {
-        handleUserInput(final.trim());
+        setAmplitude(0.5) // Reset amplitude when final speech is detected
+        handleUserInput(final.trim())
       }
-    };
-    recognition.onerror = (event) => {
-      setIsListening(false);
-      setInterimTranscript("");
-      if (event.error === "no-speech") {
-        handleUserInput("");
-      } else if (event.error !== "aborted") {
-        setError(`Microphone error: ${event.error}`);
-      }
-    };
-    recognition.onend = () => {
-      setIsListening(false);
-      setInterimTranscript("");
-    };
+    }
 
-    recognitionRef.current = recognition;
-    recognition.start();
-  };
+    recognition.onerror = (event) => {
+      setIsListening(false)
+      setInterimTranscript("")
+      if (event.error === "no-speech") {
+        handleUserInput("")
+      } else if (event.error !== "aborted") {
+        setError(`Microphone error: ${event.error}`)
+      }
+    }
+
+    recognition.onend = () => {
+      setIsListening(false)
+      setInterimTranscript("")
+      setAmplitude(0)
+    }
+
+    recognitionRef.current = recognition
+    recognition.start()
+  }
 
   const stopRecognition = () => {
     if (recognitionRef.current) {
-      recognitionRef.current.abort();
-      recognitionRef.current = null;
+      recognitionRef.current.abort()
+      recognitionRef.current = null
     }
-    setIsListening(false);
-    setInterimTranscript("");
-  };
+    setIsListening(false)
+    setInterimTranscript("")
+    setAmplitude(0)
+    setAnimationState('idle-static')
+  }
 
   const advanceConversation = async (userText: string) => {
-    addMessage("caller", userText);
-    const lower = userText.toLowerCase();
+    addMessage("caller", userText)
+    const lower = userText.toLowerCase()
 
     switch (state) {
       case "greeting": {
         if (lower.includes("no") || lower.includes("wrong number") || lower.includes("not calling")) {
-          addMessage("agent", "Understood. This line is for filing Tarié civic reports. Please use the Tarié app for other account needs.");
-          setState("idle");
-          return;
+          addMessage("agent", "Understood. This line is for filing Tarié civic reports. Please use the Tarié app for other account needs.")
+          setState("idle")
+          return
         }
         if (lower.includes("yes") || lower.includes("file") || lower.includes("report") || lower.includes("issue")) {
-          await speak("Thank you. I will ask a few short questions, then give you a reference ID.");
-          addMessage("agent", "Thank you. I will ask a few short questions, then give you a reference ID.");
-          setState("category");
-          await speak("What type of issue are you reporting: Infrastructure, Security, Health, Education, Emergency, or something else?");
-          addMessage("agent", "What type of issue are you reporting: Infrastructure, Security, Health, Education, Emergency, or something else?");
-          return;
+          await speak("Thank you. I will ask a few short questions, then give you a reference ID.")
+          addMessage("agent", "Thank you. I will ask a few short questions, then give you a reference ID.")
+          setState("category")
+          await speak("What type of issue are you reporting: Infrastructure, Security, Health, Education, Emergency, or something else?")
+          addMessage("agent", "What type of issue are you reporting: Infrastructure, Security, Health, Education, Emergency, or something else?")
+          return
         }
-        await speak("I can help record a local issue and send it to the Tarié reporting system. Would you like to file a report now?");
-        addMessage("agent", "I can help record a local issue and send it to the Tarié reporting system. Would you like to file a report now?");
-        return;
+        await speak("I can help record a local issue and send it to the Tarié reporting system. Would you like to file a report now?")
+        addMessage("agent", "I can help record a local issue and send it to the Tarié reporting system. Would you like to file a report now?")
+        return
       }
+
       case "category": {
-        const category = classifyCategory(userText) || "Other";
-        setLiveCategory(category);
-        await speak(`I heard this as a ${category} report. Please tell me what happened.`);
-        addMessage("agent", `I heard this as a ${category} report. Please tell me what happened.`);
-        setState("description");
-        return;
+        const category = classifyCategory(userText) || "Other"
+        setLiveCategory(category)
+        await speak(`I heard this as a ${category} report. Please tell me what happened.`)
+        addMessage("agent", `I heard this as a ${category} report. Please tell me what happened.`)
+        setState("description")
+        return
       }
+
       case "description": {
-        setLiveDescription(userText);
-        await speak("I will try to match this call to your Tarié registration using your phone number. If the issue is not in your registered LGA, please tell me the state and LGA.");
-        addMessage("agent", "I will try to match this call to your Tarié registration using your phone number. If the issue is not in your registered LGA, please tell me the state and LGA.");
-        setState("location");
-        return;
+        setLiveDescription(userText)
+        await speak("I will try to match this call to your Tarié registration using your phone number. If the issue is not in your registered LGA, please tell me the state and LGA.")
+        addMessage("agent", "I will try to match this call to your Tarié registration using your phone number. If the issue is not in your registered LGA, please tell me the state and LGA.")
+        setState("location")
+        return
       }
+
       case "location": {
         if (lower.includes("register") || lower.includes("my area") || lower.includes("same area") || lower.includes("my lga")) {
-          setLiveLocation({});
+            setLiveLocation({})
         } else {
-          setLiveLocation({ raw: userText });
+            setLiveLocation({ raw: userText })
         }
-        const locationSource = liveLocation.raw || userText || "your registered area";
-        await speak(`Before I submit, I have this as a ${liveCategory} report: ${userText}. Location is ${locationSource}. Should I submit it?`);
-        addMessage("agent", `Before I submit, I have this as a ${liveCategory} report: ${userText}. Location is ${locationSource}. Should I submit it?`);
-        setState("confirm");
-        return;
+        const locationSource = liveLocation.raw || userText || "your registered area"
+        await speak(`Before I submit, I have this as a ${liveCategory} report: ${userText}. Location is ${locationSource}. Should I submit it?`)
+        addMessage("agent", `Before I submit, I have this as a ${liveCategory} report: ${userText}. Location is ${locationSource}. Should I submit it?`)
+        setState("confirm")
+        return
       }
+
       case "confirm": {
         if (lower.includes("yes") || lower.includes("submit") || lower.includes("correct") || lower.includes("yeah")) {
-          setState("submitting");
-          await submitReport();
-          return;
+          setState("submitting")
+          await submitReport()
+          return
         }
         if (lower.includes("no") || lower.includes("wrong") || lower.includes("change")) {
-          await speak("Please tell me what to change.");
-          addMessage("agent", "Please tell me what to change.");
-          setState("repair");
-          return;
+          await speak("Please tell me what to change.")
+          addMessage("agent", "Please tell me what to change.")
+          setState("repair")
+          return
         }
-        await speak("Should I submit it? Please say yes or no.");
-        addMessage("agent", "Should I submit it? Please say yes or no.");
-        return;
+        await speak("Should I submit it? Please say yes or no.")
+        addMessage("agent", "Should I submit it? Please say yes or no.")
+        return
       }
+
       case "repair": {
-        setLiveDescription((prev) => (prev ? `${prev} ${userText}` : userText));
-        setState("confirm");
-        await speak(`Before I submit, I have this as a ${liveCategory} report: ${liveDescription || userText}. Should I submit it?`);
-        addMessage("agent", `Before I submit, I have this as a ${liveCategory} report: ${liveDescription || userText}. Should I submit it?`);
-        return;
+        setLiveDescription((prev) => (prev ? `${prev} ${userText}` : userText))
+        setState("confirm")
+        await speak(`Before I submit, I have this as a ${liveCategory} report: ${liveDescription || userText}. Should I submit it?`)
+        addMessage("agent", `Before I submit, I have this as a ${liveCategory} report: ${liveDescription || userText}. Should I submit it?`)
+        return
       }
+
       default:
-        return;
+        return
     }
-  };
+  }
 
   const handleUserInput = async (text: string) => {
     if (!text) {
       const repairPrompt = state === "repair"
         ? "I still do not have enough information to file this accurately. Please tell me the main issue first, then the location."
-        : "I am sorry, I did not capture that clearly. Please say it again in a short sentence.";
-      addMessage("agent", repairPrompt);
-      await speak(repairPrompt);
-      setRepairCount((c) => c + 1);
+        : "I am sorry, I did not capture that clearly. Please say it again in a short sentence."
+      addMessage("agent", repairPrompt)
+      await speak(repairPrompt)
+      setRepairCount((c) => c + 1)
       if (repairCount >= 2) {
-        addMessage("agent", "I cannot file this report accurately from the audio I have. Please try again, or use the Tarié app to submit the report with photos or video.");
-        await speak("I cannot file this report accurately from the audio I have. Please try again, or use the Tarié app to submit the report with photos or video.");
-        setState("idle");
+        addMessage("agent", "I cannot file this report accurately from the audio I have. Please try again, or use the Tarié app to submit the report with photos or video.")
+        await speak("I cannot file this report accurately from the audio I have. Please try again, or use the Tarié app to submit the report with photos or video.")
+        setState("idle")
       }
-      return;
+      return
     }
-    setRepairCount(0);
-    await advanceConversation(text);
-  };
+
+    setRepairCount(0)
+    await advanceConversation(text)
+  }
 
   const submitReport = async () => {
     if (!callerPhone.trim()) {
-      setError("Caller phone number is required to submit.");
-      setState("confirm");
-      return;
+      setError("Caller phone number is required to submit.")
+      setState("confirm")
+      return
     }
+
     try {
       const payload: VoiceIntakePayload = {
         transcript: messages.filter((m) => m.speaker === "caller").map((m) => m.text).join(" "),
@@ -298,83 +326,88 @@ const VoiceDemoPage = () => {
         callerPhoneNumber: callerPhone,
         location: liveLocation,
         providerMetadata: { provider: "in-app-demo", source: "voice-demo" },
-      };
+      }
+
       const res = await fetch(VOICE_INTAKE_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
+      })
+
       if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(body?.error ?? `The endpoint responded with status ${res.status}.`);
+        const body = (await res.json().catch(() => null)) as { error?: string } | null
+        throw new Error(body?.error ?? `The endpoint responded with status ${res.status}.`)
       }
-      const data = (await res.json()) as VoiceResponse;
-      setResponse(data);
-      setState("closing");
-      const closing = `Your report has been received. Your reference ID is ${chunkReferenceId(data.referenceId)}. It has been assigned to ${data.category} with ${data.severity} urgency. If this phone number matches your Tarié registration, you will also see it in your app report history.`;
-      addMessage("agent", closing);
-      await speak(closing);
-      setState("complete");
-      void syncRemoteReports();
+
+      const data = (await res.json()) as VoiceResponse
+      setResponse(data)
+      setState("closing")
+      const closing = `Your report has been received. Your reference ID is ${chunkReferenceId(data.referenceId)}. It has been assigned to ${data.category} with ${data.severity} urgency. If this phone number matches your Tarié registration, you will also see it in your app report history.`
+      addMessage("agent", closing)
+      await speak(closing)
+      setState("complete")
+      void syncRemoteReports()
     } catch (submitError) {
       setError(
         submitError instanceof Error
           ? submitError.message
-          : "The report could not be submitted.",
-      );
-      setState("confirm");
+          : "The report could not be submitted."
+      )
+      setState("confirm")
     }
-  };
+  }
 
   const startConversation = async () => {
-    setError("");
-    setResponse(null);
-    setRepairCount(0);
-    setCallerPhone(user?.phone ?? "+234 800 000 0000");
-    setLiveCategory("");
-    setLiveDescription("");
-    setLiveLocation({});
+    setError("")
+    setResponse(null)
+    setRepairCount(0)
+    setCallerPhone(user?.phone ?? "+234 800 000 0000")
+    setLiveCategory("")
+    setLiveDescription("")
+    setLiveLocation({})
 
-    setMessages([]);
-    setState("greeting");
+    setMessages([])
+    setState("greeting")
 
-    const greeting = "Hello, you have reached Tarié report intake. I can help you file a civic report for infrastructure, security, health, education, or another local issue. Are you calling to file a report?";
-    addMessage("agent", greeting);
-    await speak(greeting);
-  };
+    const greeting = "Hello, you have reached Tarié report intake. I can help you file a civic report for infrastructure, security, health, education, or another local issue. Are you calling to file a report?"
+    addMessage("agent", greeting)
+    await speak(greeting)
+  }
 
   const resetConversation = () => {
-    stopRecognition();
-    synthRef.current.cancel();
-    setIsSpeaking(false);
-    setIsListening(false);
-    setMessages([]);
-    setState("idle");
-    setResponse(null);
-    setInterimTranscript("");
-    setLiveCategory("");
-    setLiveDescription("");
-    setLiveLocation({});
-    setCallerPhone("");
-    setError("");
-  };
+    stopRecognition()
+    synthRef.current.cancel()
+    setIsSpeaking(false)
+    setIsListening(false)
+    setMessages([])
+    setState("idle")
+    setResponse(null)
+    setInterimTranscript("")
+    setLiveCategory("")
+    setLiveDescription("")
+    setLiveLocation({})
+    setCallerPhone("")
+    setError("")
+  }
 
   const toggleMic = () => {
     if (isListening) {
-      stopRecognition();
+      stopRecognition()
     } else {
-      setError("");
-      startRecognition();
+      setError("")
+      startRecognition()
     }
-  };
-
-  if (searchParams.get("voicePreview") !== "true") {
-    navigate("/home", { replace: true });
-    return null;
   }
 
   return (
     <div className="min-h-screen bg-background pb-24 flex flex-col">
+      {/* Full-bleed immersive background layer */}
+      <div className="absolute inset-0 z-0 bg-gradient-to-br from-amber-800 via-amber-600 to-amber-400 opacity-20 pointer-events-none">
+        <div className="relative w-full h-full">
+          <div className="absolute inset-0 bg-gradient-to-br from-amber-900 to-amber-700 opacity-10 pointer-events-none" />
+        </div>
+      </div>
+
       <div className="bg-gradient-to-br from-primary/5 via-background to-accent/5 px-5 pt-12 pb-4">
         <button
           type="button"
@@ -447,197 +480,110 @@ const VoiceDemoPage = () => {
                     className={`flex ${msg.speaker === "caller" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 ${
-                        msg.speaker === "caller"
-                          ? "bg-primary text-primary-foreground"
-                          : "glass-card-strong"
-                      }`}
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 ${msg.speaker === "caller" ? "bg-primary text-primary-foreground" : "glass-card-strong border border-primary/30"}`}
                     >
                       <div className="flex items-center gap-2">
                         <p
-                          className={`text-[10px] font-bold uppercase tracking-wider ${
-                            msg.speaker === "caller" ? "text-primary-foreground/70" : "text-muted-foreground"
-                          }`}
+                          className={`text-[10px] font-bold uppercase tracking-wider ${msg.speaker === "caller" ? "text-primary-foreground/70" : "text-muted-foreground"}`}
                         >
                           {msg.speaker === "caller" ? "You" : "Tarié"}
                         </p>
+                        <p className={`text-sm mt-1 leading-relaxed ${msg.speaker === "caller" ? "text-primary-foreground" : ""}`}>
+                          {msg.text}
+                        </p>
                       </div>
-                      <p className={`text-sm mt-1 leading-relaxed ${msg.speaker === "caller" ? "text-primary-foreground" : ""}`}>
-                        {msg.text}
-                      </p>
                     </div>
                   </motion.div>
                 ))}
               </AnimatePresence>
 
-            {interimTranscript && (
-              <div className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl px-3.5 py-2.5 bg-primary/80 text-primary-foreground">
-                  <p className="text-sm leading-relaxed italic opacity-80">{interimTranscript}</p>
-                </div>
-              </div>
-            )}
-
-            {isSpeaking && (
-              <div className="flex justify-start">
-                <div className="glass-card-strong rounded-2xl px-4 py-3 flex items-center gap-2">
-                  <Volume2 size={14} className="text-primary" />
-                  <div className="flex items-end gap-0.5 h-3">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <motion.div
-                        key={i}
-                        className="w-0.5 bg-primary rounded-full"
-                        animate={{ height: [4, 12, 6, 14, 4] }}
-                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.1 }}
-                      />
-                    ))}
+              {interimTranscript && (
+                <div className="flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl px-3.5 py-2.5 bg-primary/80 text-primary-foreground">
+                    <p className="text-sm leading-relaxed italic opacity-80">{interimTranscript}</p>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            <div ref={messagesEndRef} />
-          </div>
-
-          {state !== "complete" && (
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-center">
-                <button
-                  type="button"
-                  onMouseDown={() => setIsMicHeld(true)}
-                  onMouseUp={() => setIsMicHeld(false)}
-                  onMouseLeave={() => setIsMicHeld(false)}
-                  onTouchStart={() => setIsMicHeld(true)}
-                  onTouchEnd={() => setIsMicHeld(false)}
-                  onClick={toggleMic}
-                  disabled={isSpeaking}
-                  className={`
-                    relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-200
-                    ${isListening ? "bg-destructive text-destructive-foreground scale-110" : isSpeaking ? "bg-muted text-muted-foreground opacity-50" : "bg-primary text-primary-foreground"}
-                    ${isSpeaking ? "cursor-not-allowed" : "cursor-pointer active:scale-95"}
-                  `}
-                >
-                  {isListening ? (
-                    <motion.div
-                      animate={{ scale: [1, 1.2, 1] }}
-                      transition={{ duration: 1, repeat: Infinity }}
-                    >
-                      <MicOff size={28} />
-                    </motion.div>
-                  ) : (
-                    <Mic size={28} />
-                  )}
-                  {isListening && (
-                    <motion.div
-                      className="absolute inset-0 rounded-full border-2 border-destructive"
-                      animate={{ scale: [1, 1.4], opacity: [1, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                    />
-                  )}
-                </button>
-              </div>
-              <p className="text-center text-xs text-muted-foreground">
-                {isListening ? "Listening... tap to stop" : isSpeaking ? "Agent is speaking..." : "Tap the mic to speak"}
-              </p>
-
-              {state === "confirm" && (
-                <div className="flex gap-2">
-                  <Input
-                    value={callerPhone}
-                    onChange={(e) => setCallerPhone(e.target.value)}
-                    placeholder="Caller phone number"
-                    className="bg-card rounded-xl font-mono"
-                  />
+              {isSpeaking && (
+                <div className="flex justify-start">
+                  <div className="glass-card-strong rounded-2xl px-4 py-3 flex items-center gap-2">
+                    <Volume2 size={14} className="text-primary" />
+                    <div className="flex items-end gap-0.5 h-3">
+                      {[0, 1, 2, 3, 4].map((i) => (
+                        <motion.div
+                          key={i}
+                          className="w-0.5 bg-primary rounded-full"
+                          animate={{ height: [4, 12, 6, 14, 4] }}
+                          transition={{ duration: 1, repeat: Infinity, delay: i * 0.1 }}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
-            </div>
-          )}
 
-          {error && <p className="text-xs text-destructive font-medium">{error}</p>}
+              <VoiceCompanion
+                isListening={isListening}
+                isSpeaking={isSpeaking}
+                amplitude={amplitude}
+                state={state === "listening" ? "listening" : state === "thinking" ? "thinking" : state === "speaking" ? "speaking" : "idle"}
+              />
 
-        {state === "complete" && response && (
-          <motion.section
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl border border-primary/25 bg-primary/5 p-4 space-y-3"
-          >
-            <div>
-              <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Report submitted</p>
-              <p className="font-mono text-lg font-bold text-foreground mt-1">{response.referenceId}</p>
+              <div ref={messagesEndRef} />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="outline" className="bg-card">{response.category}</Badge>
-              <Badge variant="outline" className={severityClass[response.severity]}>{response.severity}</Badge>
-              <Badge variant="outline" className={zoneClass[response.estimatedLgaZoneStatus]}>
-                {response.estimatedLgaZoneStatus}
-              </Badge>
-            </div>
-            <div className="text-xs text-muted-foreground space-y-1">
-              <p>Registration match: {response.matchedCitizen ? "yes" : "no"}</p>
-              <p>Receipt notification: {response.notificationQueued ? "queued" : "waiting for a registration match"}</p>
-            </div>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Button size="sm" className="rounded-full" onClick={() => navigate("/reports")}>
-                Open report history
-              </Button>
-              <Button size="sm" variant="outline" className="rounded-full" onClick={resetConversation}>
-                Run another call
-              </Button>
-            </div>
-          </motion.section>
+          </div>
         )}
       </div>
-        )}
 
       <BottomNav />
     </div>
-    </div>
-  );
-};
+  )
+}
 
-export default VoiceDemoPage;
+export default VoiceDemoPage
 
 declare global {
   interface Window {
-    SpeechRecognition: new () => SpeechRecognition;
-    webkitSpeechRecognition: new () => SpeechRecognition;
+    SpeechRecognition: new () => SpeechRecognition
+    webkitSpeechRecognition: new () => SpeechRecognition
   }
 }
 
 interface SpeechRecognition extends EventTarget {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  onresult: (event: SpeechRecognitionEvent) => void;
-  onerror: (event: SpeechRecognitionErrorEvent) => void;
-  onend: () => void;
-  onstart: () => void;
-  start(): void;
-  stop(): void;
-  abort(): void;
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  onresult: (event: SpeechRecognitionEvent) => void
+  onerror: (event: SpeechRecognitionErrorEvent) => void
+  onend: () => void
+  onstart: () => void
+  start(): void
+  stop(): void
+  abort(): void
 }
 
 interface SpeechRecognitionEvent extends Event {
-  resultIndex: number;
-  results: SpeechRecognitionResultList;
+  resultIndex: number
+  results: SpeechRecognitionResultList
 }
 
 interface SpeechRecognitionErrorEvent extends Event {
-  error: string;
+  error: string
 }
 
 interface SpeechRecognitionResultList {
-  length: number;
-  [index: number]: SpeechRecognitionResult;
+  length: number
+  [index: number]: SpeechRecognitionResult
 }
 
 interface SpeechRecognitionResult {
-  isFinal: boolean;
-  length: number;
-  [index: number]: SpeechRecognitionAlternative;
+  isFinal: boolean
+  length: number
+  [index: number]: SpeechRecognitionAlternative
 }
 
 interface SpeechRecognitionAlternative {
-  transcript: string;
-  confidence: number;
+  transcript: string
+  confidence: number
 }
