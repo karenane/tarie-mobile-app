@@ -470,15 +470,16 @@ const VoiceDemoPage = () => {
 
             <div className="space-y-2 max-h-[60vh] overflow-y-auto no-scrollbar pr-1">
               <AnimatePresence initial={false}>
-                {messages.map((msg) => (
+                {messages.map((msg, i) => (
                   <motion.div
                     key={msg.id}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.03 }}
                     className={`flex ${msg.speaker === "caller" ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 ${msg.speaker === "caller" ? "bg-primary text-primary-foreground" : "glass-card-strong border border-primary/30"}`}
+                      className={`max-w-[85%] px-3.5 py-2.5 rounded-[20px] border border-border/50 ${msg.speaker === "caller" ? "bg-primary text-primary-foreground" : "bg-white border-border"}`}
                     >
                       <div className="flex items-center gap-2">
                         <p
@@ -497,7 +498,7 @@ const VoiceDemoPage = () => {
 
               {interimTranscript && (
                 <div className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl px-3.5 py-2.5 bg-primary/80 text-primary-foreground">
+                  <div className="max-w-[85%] px-3.5 py-2.5 rounded-[20px] bg-primary/80 text-primary-foreground">
                     <p className="text-sm leading-relaxed italic opacity-80">{interimTranscript}</p>
                   </div>
                 </div>
@@ -505,7 +506,7 @@ const VoiceDemoPage = () => {
 
               {isSpeaking && (
                 <div className="flex justify-start">
-                  <div className="glass-card-strong rounded-2xl px-4 py-3 flex items-center gap-2">
+                  <div className="max-w-[85%] px-4 py-3 rounded-[20px] bg-white border border-border/50 flex items-center gap-2">
                     <Volume2 size={14} className="text-primary" />
                     <div className="flex items-end gap-0.5 h-3">
                       {[0, 1, 2, 3, 4].map((i) => (

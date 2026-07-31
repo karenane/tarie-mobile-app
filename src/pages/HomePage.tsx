@@ -113,61 +113,21 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20" ref={scrollRef}>
-      {/* Sticky Filters */}
-      <div className="px-5 py-2.5 bg-background/95 backdrop-blur-md sticky top-0 z-30 border-b border-border/60">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
-                filter === f.key
-                  ? "bg-primary/10 text-primary border border-primary/30 shadow-sm"
-                  : "bg-muted/50 text-muted-foreground border border-border/60 hover:bg-muted/80"
-              }`}
-            >
-              <f.icon size={11} />
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Main Content */}
       <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
-        
-        {/* Community Profile Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-card border border-border rounded-2xl p-5 relative overflow-hidden"
-        >
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-sm font-bold text-primary">
-                {user?.name?.split(" ").map((n) => n[0]).join("").slice(0, 2) || "U"}
-              </div>
-              <div className="flex-1">
-                <p className="font-semibold text-sm">{user?.name || "User Profile"}</p>
-                <p className="text-xs text-muted-foreground">Member since this week</p>
-              </div>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <TrendingUp size={12} />
-                <span>+247</span>
-              </div>
-            </div>
-            <p className="text-sm text-foreground leading-relaxed mb-4">
-              Welcome to your civic engagement platform. Share your thoughts, start conversations, and connect with your community.
-            </p>
-            <button
-              onClick={() => setShowCompose(true)}
-              className="w-full py-3 bg-primary text-primary-foreground font-medium rounded-xl hover:bg-primary/90 transition-colors"
-            >
-              Start a Conversation
-            </button>
+
+        {/* What's on your mind — composer trigger */}
+        <div className="flex items-center gap-3 p-3 bg-background border-b border-1 border-border">
+          <div className="w-10 h-10 rounded-full bg-primary/10 border border-border flex items-center justify-center text-xs font-bold text-primary">
+            {initials || "U"}
           </div>
-        </motion.div>
+          <button
+            onClick={() => setShowCompose(true)}
+            className="flex-1 text-left px-4 py-2.5 bg-muted/30 text-muted-foreground text-sm rounded-full hover:bg-muted/50 transition-colors"
+          >
+            What's on your mind?
+          </button>
+        </div>
 
         {/* Quick Compose Card */}
         <AnimatePresence>
@@ -226,7 +186,7 @@ const HomePage = () => {
                             </p>
                           </div>
                         </button>
-                      ))}
+          )))}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -269,24 +229,37 @@ const HomePage = () => {
           )}
         </AnimatePresence>
 
-        {/* Recent Activity */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-base font-bold text-foreground">Recent Activity</h2>
-            <span className="text-[10px] text-muted-foreground bg-muted/30 px-2 py-1 rounded-full">
-              {filteredPosts.length} updates
-            </span>
-          </div>
+        {/* Feed — Filter header */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 bg-background border-b border-1 border-border">
+          {filters.map((f) => (
+            <button
+              key={f.key}
+              onClick={() => setFilter(f.key)}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
+                filter === f.key
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted/50 text-muted-foreground border border-border/60 hover:bg-muted/80"
+              }`}
+            >
+              <f.icon size={11} />
+              {f.label}
+            </button>
+          ))}
+        </div>
 
-          {filteredPosts.map((post, i) => (
+        {/* Feed Posts */}
+        {filteredPosts.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground text-sm">No posts yet. Be the first to share!</p>
+          </div>
+        ) : (
+          filteredPosts.map((post, i) => (
             <motion.div
               key={post.id}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.03 }}
-              className={`bg-card border border-border rounded-2xl overflow-hidden ${
-                post.type === "verification" ? "ring-1 ring-primary/20" : ""
-              }`}
+              className="w-full bg-white border-b border-1 border-border"
             >
               {post.type === "verification" && (
                 <div className="bg-primary/5 px-3 py-1.5 flex items-center gap-2 border-b border-primary/10">
@@ -360,7 +333,7 @@ const HomePage = () => {
                 </div>
               </div>
             </motion.div>
-          ))}
+          )))}
         </div>
       </div>
 
@@ -382,6 +355,3 @@ const HomePage = () => {
       <BottomNav />
     </div>
   );
-};
-
-export default HomePage;

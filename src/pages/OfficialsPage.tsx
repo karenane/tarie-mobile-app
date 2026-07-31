@@ -195,14 +195,14 @@ const OfficialsPage = () => {
                     className="overflow-hidden"
                   >
                     <div className="space-y-2.5">
-                      {grouped[state].map((official, i) => (
-                        <motion.div
-                          key={official.id}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: i * 0.03 }}
-                          className="bg-card border border-border rounded-2xl overflow-hidden"
-                        >
+{grouped[state].map((official, i) => (
+            <motion.div
+              key={official.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.03 }}
+              className="bg-background border-b border-1 border-border"
+            >
                           <button
                             onClick={() => setExpandedId(expandedId === official.id ? null : official.id)}
                             className="w-full p-4 flex items-center gap-3 text-left"
