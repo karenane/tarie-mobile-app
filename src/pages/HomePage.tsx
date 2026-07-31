@@ -345,7 +345,7 @@ const HomePage = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             onClick={() => setShowCompose(true)}
-            className="fixed bottom-6 right-5 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-xl shadow-primary/25 flex items-center justify-center z-40 border border-primary/20"
+            className="fixed bottom-6 right-5 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-xl shadow-primary/25 flex items-center justify-center z-40"
           >
             <Plus size={22} />
           </motion.button>
