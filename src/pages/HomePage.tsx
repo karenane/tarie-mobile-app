@@ -186,7 +186,7 @@ const HomePage = () => {
                             </p>
                           </div>
                         </button>
-          )))}
+          ))}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -200,7 +200,7 @@ const HomePage = () => {
                       >
                         <Icon size={14} />
                       </button>
-                    ))}
+))}
                   </div>
                   <div className="flex gap-2">
                     <Button
@@ -333,9 +333,8 @@ const HomePage = () => {
                 </div>
               </div>
             </motion.div>
-          )))}
+         )))}
         </div>
-      </div>
 
       {/* Floating Action Button */}
       <AnimatePresence>
@@ -355,3 +354,6 @@ const HomePage = () => {
       <BottomNav />
     </div>
   );
+};
+
+export default HomePage;
