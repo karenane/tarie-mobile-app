@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:web": "vite --open /web.html",
     "build": "vite build",
+    "build:web": "vite build --outDir dist-web",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
+    "preview:web": "vite preview --host --port 4173 --outDir dist-web",
     "test": "vitest run",
     "test:watch": "vitest"
   },

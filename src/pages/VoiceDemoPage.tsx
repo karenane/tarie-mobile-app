@@ -12,7 +12,6 @@ import { useApp } from '@/context/AppContext'
 import { VOICE_INTAKE_ENDPOINT } from '@/lib/voiceIntakeEndpoint'
 import { DashboardReportCategory, LgaZoneStatus, ReportSeverity, VoiceIntakeLocation, VoiceIntakePayload } from '@/types'
 import { VoiceCompanion } from '@/components/VoiceCompanion'
-import { useTheme } from 'next-themes'
 
 type ConversationState = 'idle' | 'greeting' | 'category' | 'description' | 'location' | 'confirm' | 'submitting' | 'closing' | 'complete' | 'repair'
 
@@ -97,7 +96,6 @@ const VoiceDemoPage = () => {
   const recognitionRef = useRef<SpeechRecognition | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const synthRef = useRef(window.speechSynthesis)
-  const theme = useTheme()
 
   // Handle reduce motion preference
   const prefersReducedMotion = typeof window !== 'undefined' && 

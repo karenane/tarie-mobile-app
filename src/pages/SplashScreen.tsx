@@ -41,18 +41,17 @@ const SplashScreen = ({ onComplete }: Props) => {
   };
 
   return (
-    <div className="h-screen bg-[#0a0f0a] flex flex-col relative overflow-hidden">
-      <AnimatePresence mode="wait">
+    <div className="h-full bg-[#0a0f0a] flex flex-col relative">
+      <AnimatePresence>
         <motion.div
           key={current}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.6 }}
-          className="flex-1 flex flex-col"
+          className="flex-1 flex flex-col min-h-0"
         >
-          {/* Image area */}
-          <div className="relative h-[58vh] overflow-hidden">
+          <div className="relative h-[45%] overflow-hidden">
             <motion.img
               key={current}
               src={slides[current].image}
@@ -62,16 +61,11 @@ const SplashScreen = ({ onComplete }: Props) => {
               animate={{ scale: 1 }}
               transition={{ duration: 8, ease: "linear" }}
             />
-            {/* Dark gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-b from-[#0a0f0a]/30 via-transparent to-[#0a0f0a]" />
-            
-            {/* Logo at top */}
-            <div className="absolute top-12 left-6 z-10">
-            </div>
+            <div className="absolute top-12 left-6 z-10" />
           </div>
 
-          {/* Content */}
-          <div className="flex-1 px-7 -mt-4 flex flex-col relative z-10">
+          <div className="flex-1 px-7 flex flex-col items-start justify-center relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
@@ -91,8 +85,7 @@ const SplashScreen = ({ onComplete }: Props) => {
         </motion.div>
       </AnimatePresence>
 
-      {/* Bottom controls */}
-      <div className="px-7 pb-10 pt-4 flex items-center justify-between relative z-20">
+      <div className="px-7 pb-10 pt-4 flex items-center justify-between relative z-20 shrink-0">
         <div className="flex gap-2">
           {slides.map((_, i) => (
             <motion.div

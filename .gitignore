@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-web
 *.local
 
 # Local shared-data fallback for the reporting API (Supabase is used when configured)

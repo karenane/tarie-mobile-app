@@ -1,3 +1,4 @@
+import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -45,19 +46,25 @@ const AppRoutes = () => {
   );
 };
 
-const App = () => (
-  <div className="mobile-frame">
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
+export const AppInner = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <ThemeProvider defaultTheme="light" attribute="class">
         <Toaster />
         <Sonner />
         <AppProvider>
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
+          <AppRoutes />
         </AppProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+      </ThemeProvider>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+const App = () => (
+  <div className="mobile-frame">
+    <BrowserRouter>
+      <AppInner />
+    </BrowserRouter>
   </div>
 );
 
