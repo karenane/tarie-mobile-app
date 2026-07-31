@@ -42,13 +42,13 @@ const SplashScreen = ({ onComplete }: Props) => {
 
   return (
     <div className="h-full bg-[#0a0f0a] flex flex-col relative">
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         <motion.div
           key={current}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6 }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.35, ease: "easeInOut" }}
           className="flex-1 flex flex-col min-h-0"
         >
           <div className="relative h-[45%] overflow-hidden">
