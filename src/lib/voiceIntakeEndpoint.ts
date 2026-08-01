@@ -1,4 +1,4 @@
-import type { VoiceIntakePayload } from "@/types";
+import type { VoiceIntakePayload, LgaZoneStatus } from "@/types";
 
 export const VOICE_INTAKE_ENDPOINT = "/api/reports/voice-intake";
 
@@ -39,6 +39,9 @@ export function normalizeVoiceIntakePayload(payload: unknown): VoiceIntakePayloa
     providerMetadata: typeof value.providerMetadata === "object" && value.providerMetadata !== null
       ? value.providerMetadata as Record<string, unknown>
       : undefined,
+    languageCode: stringValue(value.languageCode ?? value.language_code ?? ""),
+    zoneStatusAtCallStart: stringValue(value.zoneStatusAtCallStart ?? value.zone_status_at_call_start ?? "") as LgaZoneStatus | undefined,
+    urgencyFlag: typeof value.urgencyFlag === "boolean" ? value.urgencyFlag : undefined,
   };
 }
 

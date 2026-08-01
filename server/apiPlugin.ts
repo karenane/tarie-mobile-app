@@ -103,6 +103,15 @@ function createApiMiddleware(
         result = await handleListReports(url.searchParams.get("phone"), store);
       } else if (route === "GET /api/zones") {
         result = await handleZoneSummary(store);
+      } else if (route === "GET /api/zones/") {
+        // Parse state and lga from query params for individual zone lookup
+        const state = url.searchParams.get("state");
+        const lga = url.searchParams.get("lga");
+        if (state && lga) {
+          result = await handleZoneLookup(state, lga, store);
+        } else {
+          result = { status: 400, body: { error: "state and lga query parameters required." } };
+        }
       } else {
         result = { status: 404, body: { error: `No API route for ${route}.` } };
       }

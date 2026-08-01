@@ -95,3 +95,44 @@ export async function handleZoneSummary(store: TarieStore): Promise<JsonResult> 
     },
   };
 }
+
+// Single-zone lookup: used by VoiceDemoPage on call start to get the citizen's
+// current zone status for the urgency tagging closed loop.
+export async function handleZoneLookup(
+  state: string,
+  lga: string,
+  store: TarieStore,
+): Promise<JsonResult> {
+  const reports = await store.listAllReports();
+  const now = new Date();
+
+  // Include the citizen's own reports in the calculation
+  const matchingReports = reports.filter(
+    (report) => report.state === state && report.lga === lga,
+  );
+
+  const status = estimateLgaZoneStatus(matchingReports, state, lga, now);
+
+  // Check for high-severity reports in the last 24 hours for urgent flag
+  const recentCritical = matchingReports.filter(
+    (report) =>
+      report.severity === "critical" &&
+      now.getTime() - new Date(report.createdAt).getTime() < 24 * 60 * 60 * 1000,
+  ).length;
+
+  return {
+    status: 200,
+    body: {
+      state,
+      lga,
+      zoneStatus: status,
+      color: ZONE_COLOR[status],
+      reportCount: matchingReports.length,
+      recentCriticalCount: recentCritical,
+      lastReportAt: matchingReports
+        .map((report) => report.createdAt)
+        .sort()
+        .at(-1) ?? null,
+    },
+  };
+}

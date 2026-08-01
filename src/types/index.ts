@@ -65,6 +65,9 @@ export interface CitizenReport {
   zoneInput: ReportZoneInput;
   estimatedLgaZoneStatus: LgaZoneStatus;
   aggregationNote: string;
+  urgencyFlag?: boolean;
+  languageCode?: string;
+  zoneStatusAtTimeOfReport?: LgaZoneStatus;
 }
 
 export interface ReportSubmissionInput {
@@ -86,12 +89,17 @@ export interface VoiceIntakePayload {
   callerPhoneNumber: string;
   location?: VoiceIntakeLocation;
   providerMetadata?: Record<string, unknown>;
+  languageCode?: string;
+  zoneStatusAtCallStart?: LgaZoneStatus;
+  urgencyFlag?: boolean;
 }
 
 export interface VoiceIntakeResult {
   report: CitizenReport;
   matchedCitizen: boolean;
   notificationQueued: boolean;
+  urgencyFlag: boolean;
+  zoneStatusAtTimeOfReport: LgaZoneStatus;
 }
 
 export interface Post {

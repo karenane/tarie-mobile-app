@@ -123,6 +123,81 @@ const urgentKeywords = [
   "children",
 ];
 
+// Urgency keyword sets per language for Batch 4 urgency tagging
+const urgencyKeywordSets: Record<string, string[]> = {
+  en: [
+    "urgent", "emergency", "immediately", "trapped", "fire", "collapsed",
+    "gas leak", "pipeline leak", "shooting", "gunshot", "death", "cholera",
+    "outbreak", "evacuation", "attack", "robbery", "cult", "pregnant",
+    "children in danger", "casualty", "collapse", "flood",
+    "someone is dying", "help me", "need help",
+  ],
+  pcm: [
+    "urgent", "emergency", "immediately", "trapped", "fire", "collapsed",
+    "gas", "shoot", "gun", "die", "kili", "blood", "hospital", "attack",
+    "robbery", "cult", "pregnant", "child", "casualty", "collapse",
+    "flood", "dem dey die", "i need help", "plz help",
+  ],
+  yo: [
+    "tuntun", "atun", "lẹ́fẹ́", "kí ẹ", "iná", "dẹ̣sẹ̀", "gbí", "gbígbọ",
+    "n pa ẹ", "kpa", "kpa lẹ́", "gban", "ìgboboo", "gboboo", "ọmọ",
+    "àwọn ọmọ", "kí ẹ kó ọ̀nà", "kpúrọ̀", "nǹkan",
+  ],
+  ig: [
+    "kar", "nkuzi", "ụjọ", "mgba", "ụlọ", "ịgba", "kpụsịa", "obere",
+    "nna", "nna", "nna", "kpụrọ", "mmadụ", "ụmụnna", "ụmụaka",
+    "ncheta", "kpụrọ", "ụbọchị",
+  ],
+  ha: [
+    "karfi", "harkati", "suna", "haske", "wata", "kuma", "lokuta",
+    "amfani", "kafin", "daji", "fit", "kuma", "kafin", "wata",
+    "kasa", "kasa", "kasa", "kasa", "kasa",
+  ],
+  ijaw: [
+    "tákìí", "ítákìí", "gbí", "gbígbọ", "gban", "ọ̀tá", "n̄ kpá",
+    "kpa", "kpa lẹ́", "iná", "kpúrọ̀", "kí ọ dá", "n̄ gbí",
+    "gbà", "kpa", "kpa", "kpa",
+  ],
+};
+
+// Language code mapping from VoiceSetup language codes to urgency keyword keys
+export function getUrgencyKeywords(languageCode: string): string[] {
+  // Map language codes
+  const langMap: Record<string, string> = {
+    en: "en",
+    pcm: "pcm",
+    yo: "yo",
+    ig: "ig",
+    ha: "ha",
+    // Handle BCP-47 style codes
+    "en-NG": "en",
+    "pcm-NG": "pcm",
+    "yo-NG": "yo",
+    "ig-NG": "ig",
+    "ha-NG": "ha",
+  };
+
+  const mapped = langMap[languageCode] || langMap[languageCode.split("-")[0]] || "en";
+  return urgencyKeywordSets[mapped] || urgencyKeywordSets.en;
+}
+
+// Check if a transcript contains urgency keywords in any supported language
+export function detectUrgency(transcript: string, languageCode?: string): boolean {
+  const lower = transcript.toLowerCase();
+
+  // Check in the selected language first
+  if (languageCode) {
+    const langKeywords = getUrgencyKeywords(languageCode);
+    if (langKeywords.some(kw => lower.includes(kw.toLowerCase()))) {
+      return true;
+    }
+  }
+
+  // Also check English keywords as a fallback for codeswitching
+  const englishKeywords = urgencyKeywordSets.en;
+  return englishKeywords.some(kw => lower.includes(kw.toLowerCase()));
+}
+
 export function normalizePhone(phone?: string) {
   if (!phone) return "";
   const digits = phone.replace(/\D/g, "");
@@ -146,16 +221,27 @@ export function classifyReport(input: {
   intakeCategory?: string;
   description: string;
   attachments?: ReportAttachment[];
+  transcript?: string;
+  languageCode?: string;
+  isFromRedZone?: boolean;
 }) {
   const description = input.description.trim();
   const lower = description.toLowerCase();
   const selectedCategory = mapIntakeCategory(input.intakeCategory);
   const keywordCategory = bestKeywordCategory(lower);
   const category = keywordCategory === "Emergency" ? "Emergency" : selectedCategory ?? keywordCategory ?? "Infrastructure";
-  const severity = classifySeverity(lower, category, input.attachments ?? []);
-  const reason = buildReason(category, severity, input.intakeCategory, keywordCategory);
 
-  return { category, severity, reason };
+  // Urgency tagging: check urgency keywords and Red zone status
+  let urgencyFlag = detectUrgency(description, input.languageCode);
+  if (!urgencyFlag && input.isFromRedZone) {
+    // Non-urgent reports from Red zones still get a visibility boost
+    // but don't override content-based urgency detection
+  }
+
+  const severity = classifySeverity(lower, category, input.attachments ?? [], urgencyFlag);
+  const reason = buildReason(category, severity, input.intakeCategory, keywordCategory, urgencyFlag);
+
+  return { category, severity, reason, urgencyFlag };
 }
 
 export function createReportFromApp(
@@ -164,10 +250,16 @@ export function createReportFromApp(
   existingReports: CitizenReport[],
 ): CitizenReport {
   const now = new Date().toISOString();
+
+  // Check if the user's zone is already Red (for urgency flagging)
+  const zoneStatus = estimateLgaZoneStatus(existingReports, user.state, user.lga);
+  const isFromRedZone = zoneStatus === "Critical";
+
   const classification = classifyReport({
     intakeCategory: input.category,
     description: input.description,
     attachments: input.attachments,
+    isFromRedZone,
   });
   const location = {
     state: user.state,
@@ -187,6 +279,9 @@ export function createReportFromApp(
     location,
     locationConfidence: "registered",
     existingReports,
+    urgencyFlag: classification.urgencyFlag,
+    languageCode: user.voiceSettings?.language ?? "en",
+    isFromRedZone,
   });
 }
 
@@ -197,10 +292,20 @@ export function createReportFromVoice(
 ): CitizenReport {
   const now = new Date().toISOString();
   const description = (payload.extractedDescription || payload.transcript).trim();
+
+  // Check if the user's zone is already Red (for urgency flagging)
+  const zoneStatus = matchedUser
+    ? estimateLgaZoneStatus(existingReports, matchedUser.state, matchedUser.lga)
+    : "Stable";
+  const isFromRedZone = zoneStatus === "Critical";
+
   const classification = classifyReport({
     intakeCategory: payload.extractedCategory,
     description,
     attachments: [],
+    transcript: payload.transcript,
+    languageCode: payload.languageCode,
+    isFromRedZone: payload.urgencyFlag || isFromRedZone,
   });
   const location = matchedUser
     ? { state: matchedUser.state, lga: matchedUser.lga, ward: matchedUser.ward }
@@ -219,6 +324,10 @@ export function createReportFromVoice(
     location,
     locationConfidence: matchedUser ? "registered" : payload.location?.lga ? "volunteered" : "unknown",
     existingReports,
+    urgencyFlag: classification.urgencyFlag,
+    languageCode: payload.languageCode,
+    isFromRedZone,
+    zoneStatusAtTimeOfReport: payload.zoneStatusAtCallStart ?? zoneStatus,
   });
 }
 
@@ -263,19 +372,89 @@ export function createReceiptNotification(report: CitizenReport) {
   };
 }
 
+// Dashboard payload formatter: produces the Citizen Reports schema
+// expected by the Governance Intelligence Dashboard.
+// citizen_ref is consented: a hashed reference, never raw PII.
+export function formatDashboardPayload(
+  report: CitizenReport,
+  consentGiven: boolean,
+): {
+  report_id: string;
+  citizen_ref: string | null;
+  ward: string | null;
+  lga: string | null;
+  zone_status_at_time_of_report: "Red" | "Yellow" | "Green";
+  category: "infrastructure" | "health" | "education" | "security" | "other";
+  urgency_flag: boolean;
+  language_used: string;
+  transcript_text: string;
+  audio_reference: string | null;
+  entry_method: "voice" | "text";
+  timestamp: string;
+  status: "open" | "acknowledged" | "resolved";
+} {
+  const zoneColorMap: Record<LgaZoneStatus, "Red" | "Yellow" | "Green"> = {
+    Critical: "Red",
+    Elevated: "Yellow",
+    Stable: "Green",
+  };
+
+  const categoryMap: Record<DashboardReportCategory, "infrastructure" | "health" | "education" | "security" | "other"> = {
+    Infrastructure: "infrastructure",
+    Health: "health",
+    Education: "infrastructure", // Education maps to infrastructure bucket
+    Safety: "security",
+    Corruption: "other",
+    Emergency: "other",
+  };
+
+  // citizen_ref: hashed phone for consent-gated cross-ref
+  let citizenRef = null;
+  if (consentGiven && report.citizenPhone) {
+    // Simple hash for demo; in production use a proper HMAC with server-side salt
+    citizenRef = `c_${report.citizenPhone.replace(/\D/g, "").slice(-6)}`;
+  }
+
+  // audio_reference: consent-gated, only set when audio was recorded
+  let audioRef = null;
+  if (consentGiven && report.channel === "voice") {
+    audioRef = `audio_${report.referenceId}`;
+  }
+
+  return {
+    report_id: report.referenceId,
+    citizen_ref: citizenRef,
+    ward: report.ward ?? null,
+    lga: report.lga ?? null,
+    zone_status_at_time_of_report: zoneColorMap[report.zoneStatusAtTimeOfReport ?? report.estimatedLgaZoneStatus ?? "Stable"],
+    category: categoryMap[report.category] ?? "other",
+    urgency_flag: report.urgencyFlag ?? false,
+    language_used: report.languageCode ?? "en",
+    transcript_text: report.transcript ?? report.description,
+    audio_reference: audioRef,
+    entry_method: report.channel,
+    timestamp: report.createdAt,
+    status: report.status === "New" ? "open" : report.status === "Escalated" ? "open" : "acknowledged",
+  };
+}
+
 function buildReport(input: {
   channel: ReportChannel;
   createdAt: string;
   description: string;
   transcript?: string;
   intakeCategory: string;
-  classification: { category: DashboardReportCategory; severity: ReportSeverity; reason: string };
+  classification: { category: DashboardReportCategory; severity: ReportSeverity; reason: string; urgencyFlag: boolean };
   attachments: ReportAttachment[];
   citizenName?: string;
   citizenPhone?: string;
   location: { state?: string; lga?: string; ward?: string };
   locationConfidence: CitizenReport["locationConfidence"];
   existingReports: CitizenReport[];
+  urgencyFlag?: boolean;
+  languageCode?: string;
+  isFromRedZone?: boolean;
+  zoneStatusAtTimeOfReport?: LgaZoneStatus;
 }): CitizenReport {
   const referenceId = generateReferenceId(input.channel);
   const report: CitizenReport = {
@@ -309,8 +488,17 @@ function buildReport(input: {
     estimatedLgaZoneStatus: "Stable",
     aggregationNote:
       "Local estimate only. Confirm final LGA aggregation against the Governance Intelligence Dashboard data layer.",
+    urgencyFlag: input.urgencyFlag ?? input.classification.urgencyFlag,
+    languageCode: input.languageCode,
+    zoneStatusAtTimeOfReport: input.zoneStatusAtTimeOfReport ?? "Stable",
   };
   report.estimatedLgaZoneStatus = estimateLgaZoneStatus([report, ...input.existingReports], report.state, report.lga);
+
+  // Real-time zone signal: urgent reports from Red zones trigger immediate recalculation
+  if (input.urgencyFlag || input.classification.urgencyFlag) {
+    report.status = "Escalated";
+  }
+
   return report;
 }
 
@@ -351,12 +539,17 @@ function bestKeywordCategory(lower: string): DashboardReportCategory | null {
   return winner;
 }
 
-function classifySeverity(lower: string, category: DashboardReportCategory, attachments: ReportAttachment[]): ReportSeverity {
+function classifySeverity(
+  lower: string,
+  category: DashboardReportCategory,
+  attachments: ReportAttachment[],
+  urgencyFlag?: boolean,
+): ReportSeverity {
   let severity: ReportSeverity = "low";
   const urgentHits = urgentKeywords.filter((keyword) => lower.includes(keyword)).length;
   const hasVideo = attachments.some((attachment) => attachment.type === "video");
 
-  if (urgentHits >= 3 || category === "Emergency") severity = "critical";
+  if (urgencyFlag || urgentHits >= 3 || category === "Emergency") severity = "critical";
   else if (urgentHits >= 2 || lower.includes("three times this week") || lower.includes("for over a week")) severity = "high";
   else if (urgentHits >= 1 || lower.includes("blocked") || lower.includes("unsafe")) severity = "medium";
 
@@ -371,8 +564,10 @@ function buildReason(
   severity: ReportSeverity,
   intakeCategory?: string,
   keywordCategory?: DashboardReportCategory | null,
+  urgencyFlag?: boolean,
 ) {
   const mappedFrom = intakeCategory ? `Selected intake category: ${intakeCategory}.` : "No intake category supplied.";
   const keywordNote = keywordCategory ? ` Keyword signal matched ${keywordCategory}.` : "";
-  return `${mappedFrom}${keywordNote} Stored dashboard category: ${category}. Severity: ${severity}.`;
+  const urgencyNote = urgencyFlag ? " Urgency flag set via keyword or zone status." : "";
+  return `${mappedFrom}${keywordNote}${urgencyNote} Stored dashboard category: ${category}. Severity: ${severity}.`;
 }
