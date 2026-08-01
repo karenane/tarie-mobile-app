@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useApp } from "@/context/AppContext";
-import { Settings, ChevronRight, Vote, MessageSquare, FileText, MapPin, Calendar, LogOut, Shield, ShieldCheck, Users, Bell } from "lucide-react";
+import { Settings, ChevronRight, Vote, MessageSquare, FileText, MapPin, Calendar, LogOut, Shield, ShieldCheck, Users, Bell, Mic } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { useNavigate } from "react-router-dom";
 
@@ -11,11 +11,12 @@ const recentActions = [
 ];
 
 const settingsItems = [
-  { label: "Notification Preferences", icon: Settings },
-  { label: "Privacy & Security", icon: Settings },
-  { label: "Language", icon: Settings },
-  { label: "Help & Support", icon: Settings },
-];
+    { label: "Notification Preferences", icon: Settings },
+    { label: "Privacy & Security", icon: Settings },
+    { label: "Language", icon: Settings },
+    { label: "Voice Settings", icon: Mic },
+    { label: "Help & Support", icon: Settings },
+  ];
 
 const ProfilePage = () => {
   const { user, setUser, setIsOnboarded, currentUserReports } = useApp();
@@ -131,15 +132,21 @@ const ProfilePage = () => {
       <div className="px-5 mt-6">
         <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Settings</h3>
         <div className="glass-card-strong rounded-2xl overflow-hidden">
-          {settingsItems.map((item, i) => (
-            <button
-              key={i}
-              className={`w-full flex items-center justify-between p-4 ${i < settingsItems.length - 1 ? "border-b border-border" : ""}`}
-            >
-              <span className="text-sm text-foreground">{item.label}</span>
-              <ChevronRight size={16} className="text-muted-foreground" />
-            </button>
-          ))}
+{settingsItems.map((item, i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  if (item.label === "Voice Settings") {
+                    navigate("/voice-setup");
+                  }
+                  // Other settings could navigate to their respective pages
+                }}
+                className={`w-full flex items-center justify-between p-4 ${i < settingsItems.length - 1 ? "border-b border-border" : ""}`}
+              >
+                <span className="text-sm text-foreground">{item.label}</span>
+                <ChevronRight size={16} className="text-muted-foreground" />
+              </button>
+            ))}
         </div>
       </div>
 

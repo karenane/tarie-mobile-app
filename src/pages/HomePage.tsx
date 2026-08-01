@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, MessageCircle, Share2, Plus, Image, FileText, Video, Send, Shield, ShieldAlert, ShieldCheck, Globe, Building, MapPin, Filter, X, TrendingUp } from "lucide-react";
+import { Heart, MessageCircle, Share2, Plus, Image, FileText, Video, Send, Shield, ShieldAlert, ShieldCheck, Globe, Building, MapPin, Filter, X, TrendingUp, Menu } from "lucide-react";
 import { MOCK_POSTS } from "@/data/mockData";
 import { useApp } from "@/context/AppContext";
 import { Post } from "@/types";
@@ -89,7 +89,7 @@ const HomePage = () => {
     };
     const c = config[post.verificationStatus || "pending"];
     return (
-      <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full ${c.className}`}>
+      <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${c.className}`}>
         <c.icon size={10} />
         {c.label}
       </span>
@@ -113,30 +113,66 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen bg-background pb-20" ref={scrollRef}>
-      {/* Main Content */}
-      <div className="max-w-2xl mx-auto px-4 py-4 space-y-4">
-
-        {/* What's on your mind — composer trigger */}
-        <div className="flex items-center gap-3 p-3 bg-background border-b border-1 border-border">
-          <div className="w-10 h-10 rounded-full bg-primary/10 border border-border flex items-center justify-center text-xs font-bold text-primary">
-            {initials || "U"}
-          </div>
+      <header className="sticky top-0 z-50 bg-background border-b border-border px-4 h-14">
+        <div className="grid grid-cols-3 items-center h-full">
           <button
-            onClick={() => setShowCompose(true)}
-            className="flex-1 text-left px-4 py-2.5 bg-muted/30 text-muted-foreground text-sm rounded-full hover:bg-muted/50 transition-colors"
+            onClick={() => {}}
+            className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted/50 transition-colors"
           >
-            What's on your mind?
+            <Menu size={20} />
           </button>
+          <div className="justify-self-center">
+            <img src="/images/tare-logo.png" alt="Tarié" className="h-8 w-auto" />
+          </div>
+          <div className="justify-self-end">
+            <div className="w-9 h-9 rounded-full bg-primary/10 border border-border flex items-center justify-center text-xs font-bold text-primary">
+              {initials || "U"}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="border-b border-border">
+        <div className="max-w-2xl mx-auto px-4 py-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 border border-border flex items-center justify-center text-xs font-bold text-primary">
+              {initials || "U"}
+            </div>
+            <button
+              onClick={() => setShowCompose(true)}
+              className="flex-1 text-left px-4 py-2.5 bg-muted/30 text-muted-foreground text-sm rounded-full hover:bg-muted/50 transition-colors"
+            >
+              What's on your mind?
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto px-4 py-4">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 bg-background border-b border-border mb-4">
+          {filters.map((f) => (
+            <button
+              key={f.key}
+              onClick={() => setFilter(f.key)}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
+                filter === f.key
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted/50 text-muted-foreground border border-border/60 hover:bg-muted/80"
+              }`}
+            >
+              <f.icon size={11} />
+              {f.label}
+            </button>
+          ))}
         </div>
 
-        {/* Quick Compose Card */}
         <AnimatePresence>
           {showCompose && (
             <motion.div
               initial={{ opacity: 0, height: 0, y: -10 }}
               animate={{ opacity: 1, height: "auto", y: 0 }}
               exit={{ opacity: 0, height: 0, y: -10 }}
-              className="bg-card border border-border rounded-2xl overflow-hidden"
+              className="bg-card border border-border rounded-2xl overflow-hidden mb-4"
             >
               <div className="p-4 space-y-3">
                 <Textarea
@@ -186,7 +222,7 @@ const HomePage = () => {
                             </p>
                           </div>
                         </button>
-          ))}
+                      ))}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -200,7 +236,7 @@ const HomePage = () => {
                       >
                         <Icon size={14} />
                       </button>
-))}
+                    ))}
                   </div>
                   <div className="flex gap-2">
                     <Button
@@ -229,25 +265,6 @@ const HomePage = () => {
           )}
         </AnimatePresence>
 
-        {/* Feed — Filter header */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 bg-background border-b border-1 border-border">
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
-                filter === f.key
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted/50 text-muted-foreground border border-border/60 hover:bg-muted/80"
-              }`}
-            >
-              <f.icon size={11} />
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Feed Posts */}
         {filteredPosts.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground text-sm">No posts yet. Be the first to share!</p>
@@ -259,20 +276,11 @@ const HomePage = () => {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.03 }}
-              className="w-full bg-white border-b border-1 border-border"
+              className="w-full border-b border-border/40"
             >
-              {post.type === "verification" && (
-                <div className="bg-primary/5 px-3 py-1.5 flex items-center gap-2 border-b border-primary/10">
-                  {getVerificationBadge(post)}
-                  <span className="text-[10px] text-muted-foreground uppercase font-medium tracking-wide">
-                    Citizen Verification
-                  </span>
-                </div>
-              )}
-
               <div className="p-3.5">
-                <div className="flex items-center gap-2.5 mb-2.5">
-                  <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold ${
+                <div className="flex gap-3">
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                     post.type === "verification"
                       ? "bg-primary/10 text-primary ring-1 ring-primary/20"
                       : "bg-secondary/10 text-secondary-foreground"
@@ -280,63 +288,85 @@ const HomePage = () => {
                     {post.authorAvatar}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
+                    {post.type === "verification" && getVerificationBadge(post) && (
+                      <div className="mb-2">
+                        {getVerificationBadge(post)}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-1.5 flex-wrap mb-1">
                       <p className="font-semibold text-xs text-foreground truncate">{post.author}</p>
+                      <span className="text-[10px] text-muted-foreground">·</span>
+                      <span className="text-[10px] text-muted-foreground">{post.timestamp}</span>
                       {post.level && (
                         <span className="text-[9px] bg-muted/40 text-muted-foreground px-1.5 py-0.5 rounded-full font-medium">
                           {post.level}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">{post.timestamp}</p>
-                  </div>
-                </div>
-
-                <p className="text-xs text-foreground leading-relaxed mb-2.5 line-clamp-3">{post.content}</p>
-
-                {post.type === "verification" && post.mediaUrl && (
-                  <div className="mb-2.5 rounded-xl overflow-hidden border border-border/60">
-                    <img src={post.mediaUrl} alt="Verification media" className="w-full h-36 object-cover" />
-                    {post.mediaType === "video" && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                        <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center">
-                          <Video size={16} className="text-foreground ml-0.5" />
-                        </div>
-                      </div>
+                    <p className="text-xs text-foreground leading-relaxed mb-2.5 line-clamp-3">{post.content}</p>
+                    {post.mediaUrls && post.mediaUrls.length > 0 && (
+                      <>
+                        {post.mediaUrls.length === 1 ? (
+                          <div className="relative mb-2.5 rounded-xl overflow-hidden">
+                            <img src={post.mediaUrls[0]} alt="Post media" className="w-full h-48 object-cover" />
+                            {post.mediaType === "video" && (
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                                <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center">
+                                  <Video size={16} className="text-foreground ml-0.5" />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-2 gap-1.5 mb-2.5">
+                            {post.mediaUrls.map((url, idx) => (
+                              <div key={idx} className="relative rounded-xl overflow-hidden">
+                                <img src={url} alt={`Post media ${idx + 1}`} className="w-full h-36 object-cover" />
+                                {post.mediaType === "video" && (
+                                  <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                                    <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center">
+                                      <Video size={16} className="text-foreground ml-0.5" />
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </>
                     )}
+                    <div className="flex items-center gap-4 pt-2">
+                      <button
+                        onClick={() => toggleLike(post.id)}
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${
+                          post.isLiked ? "bg-destructive/10" : "hover:bg-muted/50"
+                        }`}
+                      >
+                        <Heart
+                          size={14}
+                          className={post.isLiked ? "fill-destructive text-destructive" : "text-muted-foreground"}
+                        />
+                        <span className={`text-xs font-medium ${post.isLiked ? "text-destructive" : "text-muted-foreground"}`}>
+                          {post.likes}
+                        </span>
+                      </button>
+                      <button className="flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-muted/50 transition-colors">
+                        <MessageCircle size={14} className="text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">{post.comments}</span>
+                      </button>
+                      <button className="flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-muted/50 transition-colors">
+                        <Share2 size={14} className="text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">{post.shares}</span>
+                      </button>
+                    </div>
                   </div>
-                )}
-
-                <div className="flex items-center gap-1 pt-2 border-t border-border/40">
-                  <button
-                    onClick={() => toggleLike(post.id)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors ${
-                      post.isLiked ? "bg-destructive/10" : "hover:bg-muted/50"
-                    }`}
-                  >
-                    <Heart
-                      size={14}
-                      className={post.isLiked ? "fill-destructive text-destructive" : "text-muted-foreground"}
-                    />
-                    <span className={`text-xs font-medium ${post.isLiked ? "text-destructive" : "text-muted-foreground"}`}>
-                      {post.likes}
-                    </span>
-                  </button>
-                  <button className="flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-muted/50 transition-colors">
-                    <MessageCircle size={14} className="text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground">{post.comments}</span>
-                  </button>
-                  <button className="flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-muted/50 transition-colors">
-                    <Share2 size={14} className="text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground">{post.shares}</span>
-                  </button>
                 </div>
               </div>
             </motion.div>
-         )))}
-        </div>
+          ))
+        )}
+      </div>
 
-      {/* Floating Action Button */}
       <AnimatePresence>
         {showFab && (
           <motion.button

@@ -65,6 +65,12 @@ const Onboarding = () => {
       lga,
       ward: wardValue || undefined,
       joinedDate: new Date().toLocaleDateString(),
+      voiceSettings: {
+        hasCompletedSetup: false,
+        assistantName: "Tarié",
+        language: "en",
+        voicePersona: "female",
+      },
     });
     setIsOnboarded(true);
     navigate("/home");
@@ -81,6 +87,12 @@ const Onboarding = () => {
         lga: "Ikeja",
         ward: "Ikeja Ward 1",
         joinedDate: new Date().toLocaleDateString(),
+        voiceSettings: {
+          hasCompletedSetup: false,
+          assistantName: "Tarié",
+          language: "en",
+          voicePersona: "female",
+        },
       });
       setIsOnboarded(true);
       navigate("/home");

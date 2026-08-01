@@ -50,7 +50,22 @@ function writeStoredValue<T>(key: string, value: T) {
 }
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<UserProfile | null>(() => readStoredValue(STORAGE_KEYS.user, null));
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    const stored = readStoredValue(STORAGE_KEYS.user, null);
+    // Ensure voiceSettings exists for backward compatibility
+    if (stored && !('voiceSettings' in stored)) {
+      return {
+        ...stored,
+        voiceSettings: {
+          hasCompletedSetup: false,
+          assistantName: "Tarié",
+          language: "en",
+          voicePersona: "female",
+        },
+      };
+    }
+    return stored;
+  });
   const [isOnboarded, setIsOnboarded] = useState(() => readStoredValue(STORAGE_KEYS.onboarded, false));
   const [hasSplashed, setHasSplashed] = useState(false);
   const [reports, setReports] = useState<CitizenReport[]>(() => readStoredValue(STORAGE_KEYS.reports, []));

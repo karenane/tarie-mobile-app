@@ -1,3 +1,10 @@
+export interface VoiceSettings {
+  hasCompletedSetup: boolean;
+  assistantName: string;
+  language: string;
+  voicePersona: "male" | "female";
+}
+
 export interface UserProfile {
   id?: string;
   name: string;
@@ -8,6 +15,7 @@ export interface UserProfile {
   ward?: string;
   avatar?: string;
   joinedDate: string;
+  voiceSettings?: VoiceSettings;
 }
 
 export type DashboardReportCategory = "Infrastructure" | "Safety" | "Health" | "Corruption" | "Emergency";
@@ -92,7 +100,7 @@ export interface Post {
   authorAvatar: string;
   content: string;
   mediaType?: 'image' | 'video' | 'document';
-  mediaUrl?: string;
+  mediaUrls?: string[];
   likes: number;
   comments: number;
   shares: number;

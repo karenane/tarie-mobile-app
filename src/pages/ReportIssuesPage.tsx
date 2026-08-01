@@ -44,7 +44,7 @@ const zoneClass: Record<LgaZoneStatus, string> = {
 
 const ReportIssuesPage = () => {
   const navigate = useNavigate();
-  const { submitReport, currentUserReports } = useApp();
+  const { submitReport, currentUserReports, user } = useApp();
   const [category, setCategory] = useState<CitizenReportCategory>("Infrastructure");
   const [description, setDescription] = useState("");
   const [attachments, setAttachments] = useState<ReportAttachment[]>([]);
@@ -117,9 +117,16 @@ const ReportIssuesPage = () => {
       </div>
 
       <div className="px-5 pt-4 space-y-4">
-        <button
+<button
           type="button"
-          onClick={() => navigate("/voice-demo?voicePreview=true")}
+          onClick={() => {
+            const hasCompletedVoiceSetup = user?.voiceSettings?.hasCompletedSetup;
+            if (!hasCompletedVoiceSetup) {
+              navigate("/voice-setup");
+            } else {
+              navigate("/voice-demo?voicePreview=true");
+            }
+          }}
           className="w-full text-left glass-card-strong rounded-2xl p-4 flex items-center gap-3 transition-all hover:border-primary/40"
         >
           <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
@@ -127,7 +134,9 @@ const ReportIssuesPage = () => {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-foreground">AI Voice Chat</p>
-            <p className="text-xs text-muted-foreground mt-0.5">File your report through a guided voice call instead of typing.</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              File your report through a guided voice call instead of typing.
+            </p>
           </div>
           <ChevronRight size={18} className="text-muted-foreground shrink-0" />
         </button>
