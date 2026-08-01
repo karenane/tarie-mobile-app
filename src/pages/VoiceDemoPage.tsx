@@ -16,7 +16,7 @@ import { DashboardReportCategory, LgaZoneStatus, ReportSeverity, VoiceIntakeLoca
 import { AnimatedOrb } from '@/components/AnimatedOrb'
 import { useMicrophoneAmplitude, useSpeechAmplitude, useSilenceDetector } from '@/hooks/useVoiceAudio'
 
-type Screen = 'idle' | 'listening' | 'thinking' | 'speaking' | 'confirmation' | 'submitted' | 'error'
+type Screen = 'idle' | 'listening' | 'thinking' | 'speaking' | 'confirmation' | 'submitted' | 'error' | 'consent'
 
 interface Message {
   id: string
@@ -652,6 +652,10 @@ const VoiceDemoPage = () => {
         return renderSubmitted()
       case 'error':
         return renderError()
+      case 'consent':
+        return renderConsent()
+      default:
+        return renderIdle()
     }
   }
 
@@ -960,6 +964,39 @@ const VoiceDemoPage = () => {
       >
         File another report
       </motion.button>
+    </div>
+  )
+
+  const renderConsent = () => (
+    <div className="flex flex-col items-center justify-center flex-1 py-8">
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6"
+      >
+        <ShieldAlert size={40} className="text-primary" />
+      </motion.div>
+
+      <h2 className="text-xl font-bold text-foreground mb-4 text-center">
+        Voice Data Consent
+      </h2>
+
+      <div className="rounded-2xl bg-background/60 border border-border p-4 mb-6">
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          To use voice reporting, you must consent to voice data retention.
+          Your words are converted to text, processed by an AI assistant, and stored in-country.
+          No raw recordings are retained unless you explicitly consent to improve support for under-served languages.
+        </p>
+      </div>
+
+      <div className="flex gap-3">
+        <Button variant="outline" className="h-12 rounded-xl flex-1" onClick={handleBack}>
+          Not now
+        </Button>
+        <Button className="h-12 rounded-xl flex-1" onClick={() => setScreen('idle')}>
+          I consent
+        </Button>
+      </div>
     </div>
   )
 
