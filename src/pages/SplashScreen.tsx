@@ -65,19 +65,20 @@ const SplashScreen = ({ onComplete }: Props) => {
             <div className="absolute top-12 left-6 z-10" />
           </div>
 
-          <div className="flex-1 px-7 flex flex-col items-start justify-center relative z-10">
+          <div className="flex-1 px-7 flex flex-col items-center justify-center relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.6 }}
+              className="text-center"
             >
               <p className="text-[11px] font-semibold tracking-[0.25em] uppercase mb-3 text-primary">
                 Development Reimagined
               </p>
-              <h1 className="text-[38px] font-bold leading-[1.1] tracking-tight text-foreground">
+              <h1 className="text-[38px] font-bold leading-[1.1] tracking-tight text-foreground mb-3">
                 {slides[current].title}
               </h1>
-              <p className="text-muted-foreground mt-3 leading-relaxed text-[15px] max-w-[300px]">
+              <p className="text-muted-foreground leading-relaxed text-[15px] max-w-[300px] mx-auto">
                 {slides[current].subtitle}
               </p>
             </motion.div>
@@ -85,8 +86,9 @@ const SplashScreen = ({ onComplete }: Props) => {
         </motion.div>
       </AnimatePresence>
 
-      <div className="px-7 pb-10 pt-4 flex items-center justify-between relative z-20 shrink-0">
-        <div className="flex gap-2">
+      <div className="px-7 pb-10 pt-4 flex flex-col gap-3 relative z-20 shrink-0">
+        {/* Progress dots */}
+        <div className="flex justify-center gap-2 mb-2">
           {slides.map((_, i) => (
             <motion.div
               key={i}
@@ -100,25 +102,29 @@ const SplashScreen = ({ onComplete }: Props) => {
           ))}
         </div>
 
-        <div className="flex items-center gap-4">
-          {current < lastIndex && (
-            <Button variant="ghost" onClick={onComplete} className="text-sm">
-              Skip
-            </Button>
-          )}
-          <Button
-            onClick={next}
-            size="lg"
-            className="font-semibold text-sm"
-            style={{
-              backgroundColor: "hsl(145, 63%, 42%)",
-              color: "white",
-            }}
-          >
-            {current === lastIndex ? "Get Started" : "Next"}
-            <ArrowRight size={16} />
-          </Button>
-        </div>
+        {/* Primary Large — main action */}
+        <Button
+          onClick={next}
+          size="lg"
+          className="w-full font-semibold text-sm"
+          style={{
+            backgroundColor: "hsl(145, 63%, 42%)",
+            color: "white",
+          }}
+        >
+          {current === lastIndex ? "Get Started" : "Next"}
+          <ArrowRight size={16} className="ml-2" />
+        </Button>
+
+        {/* Secondary Large — skip action */}
+        <Button
+          variant="outline"
+          size="lg"
+          className="w-full font-semibold text-sm"
+          onClick={onComplete}
+        >
+          Skip
+        </Button>
       </div>
     </div>
   );
