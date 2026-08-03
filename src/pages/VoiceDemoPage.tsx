@@ -11,12 +11,11 @@ import { Textarea } from '@/components/ui/textarea'
 import BottomNav from '@/components/BottomNav'
 import { useApp } from '@/context/AppContext'
 import { VOICE_INTAKE_ENDPOINT } from '@/lib/voiceIntakeEndpoint'
-import { detectUrgency } from '@/lib/reporting'
 import { DashboardReportCategory, LgaZoneStatus, ReportSeverity, VoiceIntakeLocation, VoiceIntakePayload, CitizenReport } from '@/types'
 import { AnimatedOrb } from '@/components/AnimatedOrb'
 import { useMicrophoneAmplitude, useSpeechAmplitude, useSilenceDetector } from '@/hooks/useVoiceAudio'
 
-type Screen = 'idle' | 'listening' | 'thinking' | 'speaking' | 'confirmation' | 'submitted' | 'error' | 'consent'
+type Screen = 'idle' | 'listening' | 'thinking' | 'speaking' | 'confirmation' | 'submitted' | 'error'
 
 interface Message {
   id: string
@@ -80,13 +79,6 @@ const VoiceDemoPage = () => {
   const [reportLga, setReportLga] = useState('')
   const [reportCategory, setReportCategory] = useState<string>('')
   const [editTranscript, setEditTranscript] = useState('')
-
-  // Batch 5: Zone status and urgency
-  const [zoneStatus, setZoneStatus] = useState<LgaZoneStatus | null>(null)
-  const [isUrgencyDetected, setIsUrgencyDetected] = useState(false)
-
-  // Get language from user profile
-  const languageCode = user?.voiceSettings?.language ?? "en"
 
   // Real audio hooks
   const {
@@ -385,7 +377,7 @@ const VoiceDemoPage = () => {
     // This is handled via the useEffect barge-in detection above
   }
 
-  // Conversation flow with urgency tagging and zone status
+  // Simplified conversation flow for Batch 3
   const runConversation = async () => {
     setError("")
     setReport(null)
@@ -396,36 +388,9 @@ const VoiceDemoPage = () => {
     setLiveCategory("")
     setLiveDescription("")
     setLiveLocation({})
-    setReportReferenceId("")
-    setReportLga("")
-    setReportCategory("")
-    setEditTranscript("")
-    setIsUrgencyDetected(false)
     setCallerPhone(user?.phone ?? "+234 800 000 0000")
 
-    // Fetch zone status on call start for urgency tagging
-    if (user) {
-      try {
-        const zoneRes = await fetch(
-          `/api/zones/?state=${encodeURIComponent(user.state)}&lga=${encodeURIComponent(user.lga)}`,
-        )
-        if (zoneRes.ok) {
-          const zoneData = await zoneRes.json()
-          setZoneStatus(zoneData.zoneStatus)
-          setReportLga(user.lga)
-          // If already in Critical zone, flag for visibility boost
-          if (zoneData.zoneStatus === "Critical") {
-            setIsUrgencyDetected(true)
-          }
-        } else {
-          setReportLga(user.lga)
-        }
-      } catch {
-        setReportLga(user.lga)
-      }
-    }
-
-    // Step 2: Greeting
+    // Step 1: Greeting
     setScreen('listening')
     await startRecognition()
 
@@ -445,10 +410,10 @@ const VoiceDemoPage = () => {
       return
     }
 
-    // Step 3: Category
+    // Step 2: Category
     setScreen('speaking')
-    await speak("What type of issue are you reporting? It could be roads, safety, health, education, or something else.")
-    addMessage("agent", "What type of issue are you reporting? It could be roads, safety, health, education, or something else.")
+    await speak("What type of issue are you reporting: Infrastructure, Security, Health, Education, Emergency, or something else?")
+    addMessage("agent", "What type of issue are you reporting: Infrastructure, Security, Health, Education, Emergency, or something else?")
     setScreen('listening')
 
     const categoryInput = await waitForUserInput(10000)
@@ -462,15 +427,11 @@ const VoiceDemoPage = () => {
     addMessage("agent", `I heard this as a ${category} report. Please tell me what happened.`)
     setScreen('listening')
 
-    const descriptionInput = await waitForUserInput(20000)
+    const descriptionInput = await waitForUserInput(15000)
     if (!descriptionInput) return
 
     setLiveDescription(descriptionInput)
 
-    // Check urgency keywords in description
-    setIsUrgencyDetected(detectUrgency(descriptionInput, languageCode))
-
-    // Step 4: Location
     setScreen('speaking')
     await speak("I will try to match this call to your Tarié registration using your phone number. If the issue is not in your registered LGA, please tell me the state and LGA.")
     addMessage("agent", "I will try to match this call to your Tarié registration using your phone number. If the issue is not in your registered LGA, please tell me the state and LGA.")
@@ -485,8 +446,8 @@ const VoiceDemoPage = () => {
       }
     }
 
-    // Go to confirmation screen instead of immediate submission
-    setScreen('confirmation')
+    // Submit
+    await submitReport()
   }
 
   const waitForUserInput = (timeoutMs: number): Promise<string | null> => {
@@ -532,17 +493,10 @@ const VoiceDemoPage = () => {
     const payload: VoiceIntakePayload = {
       transcript: messages.filter((m) => m.speaker === "caller").map((m) => m.text).join(" "),
       extractedCategory: liveCategory,
-      extractedDescription: editTranscript || liveDescription,
+      extractedDescription: liveDescription,
       callerPhoneNumber: callerPhone,
       location: liveLocation,
-      providerMetadata: {
-        provider: "in-app-demo",
-        source: "voice-demo",
-        urgencyFromZone: zoneStatus === "Critical",
-      },
-      languageCode: languageCode,
-      zoneStatusAtCallStart: zoneStatus ?? undefined,
-      urgencyFlag: isUrgencyDetected,
+      providerMetadata: { provider: "in-app-demo", source: "voice-demo" },
     }
 
     try {
@@ -565,19 +519,12 @@ const VoiceDemoPage = () => {
         category: DashboardReportCategory
         severity: ReportSeverity
         estimatedLgaZoneStatus: LgaZoneStatus
-        urgencyFlag: boolean
-        zoneStatusAtTimeOfReport: LgaZoneStatus
         notificationQueued: boolean
       }
 
       setReportReferenceId(data.referenceId)
       setReportLga(user?.lga || "your local government")
       setReportCategory(data.category)
-
-      // Show urgency feedback if needed
-      if (data.urgencyFlag) {
-        addMessage("agent", `I've flagged this as urgent based on your report. Local officials will see it first.`)
-      }
 
       setScreen('speaking')
       const closing = `Your report has been received. Your reference ID is ${chunkReferenceId(data.referenceId)}. It has been assigned to ${data.category} with ${data.severity} urgency.`
@@ -652,10 +599,6 @@ const VoiceDemoPage = () => {
         return renderSubmitted()
       case 'error':
         return renderError()
-      case 'consent':
-        return renderConsent()
-      default:
-        return renderIdle()
     }
   }
 
@@ -788,33 +731,6 @@ const VoiceDemoPage = () => {
         </div>
 
         <div className="space-y-3">
-          {/* Urgency / Zone status indicator */}
-          {isUrgencyDetected && (
-            <div className="rounded-2xl bg-destructive/10 border border-destructive/30 p-4 flex items-start gap-3">
-              <AlertCircle size={18} className="text-destructive mt-0.5 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-destructive">Urgent report</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {zoneStatus === "Critical"
-                    ? "Your area is currently in a critical zone. This will be prioritized."
-                    : "Urgency keywords detected in your report. This will be prioritized."}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {!isUrgencyDetected && zoneStatus === "Elevated" && (
-            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex items-start gap-3">
-              <AlertCircle size={18} className="text-amber-600 mt-0.5 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-amber-800">Elevated zone</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Your area is currently elevated. Reports still get a visibility boost.
-                </p>
-              </div>
-            </div>
-          )}
-
           {/* Category - editable */}
           <div className="glass-card-strong rounded-2xl p-3">
             <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Category</label>
@@ -835,23 +751,9 @@ const VoiceDemoPage = () => {
           <div className="glass-card-strong rounded-2xl p-3">
             <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Location</label>
             <p className="text-sm font-medium text-foreground mt-1">
-              {user?.lga ? `${user.lga}, ${user.state}` : reportLga || "Lagos, Nigeria"}
+              {user?.lga ? `${user.lga}, ${user.state}` : "Lagos, Nigeria"}
             </p>
             <p className="text-xs text-muted-foreground">Auto-filled from your profile</p>
-            {zoneStatus && (
-              <div className="mt-2 flex items-center gap-2">
-                <div
-                  className={`w-2 h-2 rounded-full ${
-                    zoneStatus === "Critical" ? "bg-red-500" :
-                    zoneStatus === "Elevated" ? "bg-amber-500" :
-                    "bg-green-500"
-                  }`}
-                />
-                <span className="text-xs text-muted-foreground">
-                  Zone: {zoneStatus === "Critical" ? "Critical (Red)" : zoneStatus === "Elevated" ? "Elevated (Yellow)" : "Stable (Green)"}
-                </span>
-              </div>
-            )}
           </div>
 
           {/* Full transcript - editable */}
@@ -866,17 +768,17 @@ const VoiceDemoPage = () => {
           </div>
 
           {/* Urgency flag (if triggered by content analysis) */}
-          {(isUrgencyDetected || transcript.toLowerCase().includes('emergency') || transcript.toLowerCase().includes('fire') || transcript.toLowerCase().includes('flooded')) && (
+          {transcript.toLowerCase().includes('emergency') || transcript.toLowerCase().includes('urgent') ? (
             <div className="glass-card-strong rounded-2xl p-3 border border-amber-500/30">
               <div className="flex items-center gap-2">
                 <AlertCircle size={16} className="text-amber-500" />
                 <span className="text-xs font-semibold text-amber-700">Urgency flagged</span>
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                This report contains urgent keywords and will be prioritized for review.
+                This report contains urgent keywords and will be prioritized.
               </p>
             </div>
-          )}
+          ) : null}
         </div>
 
         <div className="grid grid-cols-2 gap-3 pt-2">
@@ -925,16 +827,6 @@ const VoiceDemoPage = () => {
         <p className="text-sm font-medium text-foreground">
           Your report has been sent to the {reportLga || user?.lga || "local government"} office.
         </p>
-        {isUrgencyDetected && (
-          <p className="text-xs text-destructive mt-1">
-            Urgent report flagged — prioritized for review
-          </p>
-        )}
-        {!isUrgencyDetected && zoneStatus === "Elevated" && (
-          <p className="text-xs text-amber-600 mt-1">
-            Zone elevated (Yellow) — visibility boost applied
-          </p>
-        )}
         <p className="text-xs text-muted-foreground mt-1">
           Officials will review and respond to your report.
         </p>
@@ -964,39 +856,6 @@ const VoiceDemoPage = () => {
       >
         File another report
       </motion.button>
-    </div>
-  )
-
-  const renderConsent = () => (
-    <div className="flex flex-col items-center justify-center flex-1 py-8">
-      <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6"
-      >
-        <ShieldAlert size={40} className="text-primary" />
-      </motion.div>
-
-      <h2 className="text-xl font-bold text-foreground mb-4 text-center">
-        Voice Data Consent
-      </h2>
-
-      <div className="rounded-2xl bg-background/60 border border-border p-4 mb-6">
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          To use voice reporting, you must consent to voice data retention.
-          Your words are converted to text, processed by an AI assistant, and stored in-country.
-          No raw recordings are retained unless you explicitly consent to improve support for under-served languages.
-        </p>
-      </div>
-
-      <div className="flex gap-3">
-        <Button variant="outline" className="h-12 rounded-xl flex-1" onClick={handleBack}>
-          Not now
-        </Button>
-        <Button className="h-12 rounded-xl flex-1" onClick={() => setScreen('idle')}>
-          I consent
-        </Button>
-      </div>
     </div>
   )
 

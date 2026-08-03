@@ -51,7 +51,7 @@ return (
 export const AppInner = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <ThemeProvider defaultTheme="light" attribute="class">
+      <ThemeProvider defaultTheme="light" attribute="class" enableSystem={false} forcedTheme="light">
         <Toaster />
         <Sonner />
         <AppProvider>

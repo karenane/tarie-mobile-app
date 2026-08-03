@@ -3,12 +3,11 @@
 import { useEffect, useMemo } from 'react'
 import { motion, useAnimation } from 'framer-motion'
 
-type OrbState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error' | 'consent'
+type OrbState = 'idle' | 'listening' | 'thinking' | 'speaking'
 
 interface AnimatedOrbProps {
   state: OrbState
   amplitude?: number
-  errorMessage?: string
 }
 
 const FOREST_GREEN = '#1A3A2A'
@@ -86,36 +85,6 @@ export function AnimatedOrb({ state, amplitude = 0 }: AnimatedOrbProps) {
     }
   }, [state, amplitude, controls])
 
-  // Error animation: slow red pulse, never stops
-  useEffect(() => {
-    if (state === 'error') {
-      controls.start({
-        scale: [1, 1.02, 1],
-        boxShadow: [
-          `0 0 20px 4px #ef444460`,
-          `0 0 30px 6px #ef444480`,
-          `0 0 20px 4px #ef444460`,
-        ],
-        transition: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
-      })
-    }
-  }, [state, controls])
-
-  // Consent state animation: slow gold pulse, paused
-  useEffect(() => {
-    if (state === 'consent') {
-      controls.start({
-        scale: [1, 1.03, 1],
-        boxShadow: [
-          `0 0 20px 4px ${GOLD}30`,
-          `0 0 30px 6px ${GOLD}50`,
-          `0 0 20px 4px ${GOLD}30`,
-        ],
-        transition: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
-      })
-    }
-  }, [state, controls])
-
   // Generate bar height multipliers based on amplitude for listening state
   const barHeights = useMemo(() => {
     if (state !== 'listening') return []
@@ -134,11 +103,7 @@ export function AnimatedOrb({ state, amplitude = 0 }: AnimatedOrbProps) {
       ? GOLD
       : state === 'speaking'
         ? FOREST_GREEN
-        : state === 'error'
-          ? '#7f1d1d'
-          : state === 'consent'
-            ? `${GOLD}20`
-            : 'rgba(26, 58, 42, 0.15)'
+        : 'rgba(26, 58, 42, 0.15)'
 
   // Border color based on state
   const orbBorderColor =
@@ -146,11 +111,7 @@ export function AnimatedOrb({ state, amplitude = 0 }: AnimatedOrbProps) {
       ? GOLD
       : state === 'speaking'
         ? FOREST_GREEN
-        : state === 'error'
-          ? '#ef4444'
-          : state === 'consent'
-            ? GOLD
-            : FOREST_GREEN
+        : FOREST_GREEN
 
   // Core circle color based on state
   const coreColor =
@@ -218,8 +179,6 @@ export function AnimatedOrb({ state, amplitude = 0 }: AnimatedOrbProps) {
         {state === 'listening' && 'Listening...'}
         {state === 'thinking' && 'Tarié is thinking...'}
         {state === 'speaking' && 'Tarié is speaking...'}
-        {state === 'error' && (errorMessage ?? 'Something went wrong')}
-        {state === 'consent' && 'Waiting for consent'}
       </motion.p>
     </div>
   )
