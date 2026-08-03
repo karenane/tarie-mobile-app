@@ -622,9 +622,9 @@ const VoiceDemoPage = () => {
             <p className="text-xs text-muted-foreground">Available now</p>
           </div>
         </div>
-        <Button onClick={runConversation} className="w-full h-12 rounded-xl gap-2">
+        <Button onClick={runConversation} size="lg" className="w-full gap-2">
           <Mic size={18} />
-          Start Voice Report
+          {selectedCategory ? `Voice Report: ${selectedCategory}` : "Start Voice Report"}
         </Button>
       </div>
 
@@ -782,10 +782,10 @@ const VoiceDemoPage = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-3 pt-2">
-          <Button variant="outline" className="h-12 rounded-xl" onClick={() => setScreen('listening')}>
+          <Button variant="outline" size="lg" className="w-full" onClick={() => setScreen('listening')}>
             Add more
           </Button>
-          <Button className="h-12 rounded-xl" onClick={handleSaveEdit}>
+          <Button size="lg" className="w-full" onClick={handleSaveEdit}>
             Submit report
           </Button>
         </div>

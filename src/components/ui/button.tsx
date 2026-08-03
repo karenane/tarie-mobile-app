@@ -4,8 +4,26 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Button Naming Taxonomy
+ * 
+ * - "Primary Large" (size="lg", variant="default"): Main CTA button.
+ *   Full-width minus 24px margins, height ~56px, stadium shape, bold label,
+ *   filled background.
+ * 
+ * - "Secondary Large" (size="lg", variant="outline"): Same size/shape as
+ *   Primary Large, but outline/light fill treatment.
+ * 
+ * - "Small" (size="sm"): Smaller buttons for inline/less prominent actions,
+ *   same fully rounded (stadium) treatment, ~40px height.
+ * 
+ * - "Pill": DO NOT use the Button component for pills. Pills are the existing
+ *   tag/chip components (e.g., assistant name selectors, category tags) rendered
+ *   as raw `<button>` or `<span>` with `rounded-full`. Do not convert to Button.
+ */
+
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -17,9 +35,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
+        sm: "h-10 px-4",
         default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
+        lg: "h-14 px-8",
         icon: "h-10 w-10",
       },
     },

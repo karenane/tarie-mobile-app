@@ -343,7 +343,7 @@ const Onboarding = () => {
         <Button
           onClick={handleNext}
           disabled={!canProceed()}
-          className="w-full h-14 text-base font-semibold rounded-xl"
+          className="w-full text-base font-semibold"
           size="lg"
         >
           {step === 0

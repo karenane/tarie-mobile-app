@@ -225,7 +225,7 @@ const ReportIssuesPage = () => {
 
           {error && <p className="text-xs text-destructive font-medium">{error}</p>}
 
-          <Button onClick={handleSubmit} className="w-full h-12 rounded-xl">
+          <Button onClick={handleSubmit} size="lg" className="w-full font-semibold">
             Submit Report
             <ChevronRight size={16} />
           </Button>

@@ -270,7 +270,7 @@ useEffect(() => {
           <Button
             onClick={handleSave}
             disabled={!canSave}
-            className="w-full h-12 rounded-xl text-base font-semibold"
+            className="w-full text-base font-semibold"
             size="lg"
           >
             Start voice report

@@ -148,7 +148,7 @@ const OngoingPage = () => {
                     <div className="flex gap-2 mt-3">
                       <Button
                         size="sm"
-                        className="flex-1 rounded-2xl text-xs gap-1.5 h-11"
+                        className="flex-1 text-xs gap-1.5 h-11"
                         onClick={() => handleVote(proposal.id, true)}
                       >
                         <Check size={14} /> Vote For
@@ -156,7 +156,7 @@ const OngoingPage = () => {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="flex-1 rounded-2xl text-xs gap-1.5 h-11 border-destructive/30 text-destructive hover:bg-destructive/5"
+                        className="flex-1 text-xs gap-1.5 h-11 border-destructive/30 text-destructive hover:bg-destructive/5"
                         onClick={() => handleVoteAgainstClick(proposal.id)}
                       >
                         <X size={14} /> Vote Against
@@ -206,10 +206,11 @@ const OngoingPage = () => {
                   </div>
                 </div>
                 <AlertDialogFooter className="flex-row gap-2 mt-5">
-                  <AlertDialogCancel className="flex-1 rounded-2xl mt-0 h-12">Go Back</AlertDialogCancel>
+                  <AlertDialogCancel className="flex-1 rounded-full mt-0">Go Back</AlertDialogCancel>
                   <Button
                     onClick={() => setVoteStep("reason")}
-                    className="flex-1 rounded-2xl h-12 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    className="flex-1 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    size="lg"
                   >
                     Yes, Continue
                   </Button>
@@ -268,15 +269,17 @@ const OngoingPage = () => {
                 <AlertDialogFooter className="flex-row gap-2 mt-4">
                   <Button
                     variant="outline"
+                    size="lg"
                     onClick={() => setVoteStep("confirm")}
-                    className="flex-1 rounded-2xl h-12"
+                    className="flex-1"
                   >
                     Back
                   </Button>
                   <Button
                     onClick={() => setVoteStep("review")}
                     disabled={reason.trim().length < 10 || !selectedCategory}
-                    className="flex-1 rounded-2xl h-12"
+                    size="lg"
+                    className="flex-1"
                   >
                     Review
                   </Button>
@@ -318,14 +321,15 @@ const OngoingPage = () => {
                 <AlertDialogFooter className="flex-row gap-2 mt-5">
                   <Button
                     variant="outline"
+                    size="lg"
                     onClick={() => setVoteStep("reason")}
-                    className="flex-1 rounded-2xl h-12"
+                    className="flex-1"
                   >
                     Edit
                   </Button>
                   <AlertDialogAction
                     onClick={handleConfirmAgainst}
-                    className="flex-1 rounded-2xl h-12 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    className="flex-1 rounded-full h-14 bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
                     Submit Vote
                   </AlertDialogAction>

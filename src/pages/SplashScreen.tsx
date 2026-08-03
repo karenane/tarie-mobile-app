@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const slides = [
@@ -102,16 +102,14 @@ const SplashScreen = ({ onComplete }: Props) => {
 
         <div className="flex items-center gap-4">
           {current < lastIndex && (
-            <button
-              onClick={onComplete}
-              className="text-sm text-muted-foreground font-medium hover:text-foreground transition-colors"
-            >
+            <Button variant="ghost" onClick={onComplete} className="text-sm">
               Skip
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             onClick={next}
-            className="h-14 rounded-2xl px-8 font-semibold text-sm flex items-center gap-2 transition-all"
+            size="lg"
+            className="font-semibold text-sm"
             style={{
               backgroundColor: "hsl(145, 63%, 42%)",
               color: "white",
@@ -119,7 +117,7 @@ const SplashScreen = ({ onComplete }: Props) => {
           >
             {current === lastIndex ? "Get Started" : "Next"}
             <ArrowRight size={16} />
-          </button>
+          </Button>
         </div>
       </div>
     </div>
