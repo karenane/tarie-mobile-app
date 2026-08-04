@@ -51,8 +51,8 @@ const SplashScreen = ({ onComplete }: Props) => {
           transition={{ duration: 0.35, ease: "easeInOut" }}
           className="flex-1 flex flex-col min-h-0"
         >
-          {/* All slides use the same full-bleed hero style */}
-          <div className="relative h-[55%] overflow-hidden">
+          {/* Hero image — reduced height, clean sharp edge, no fade */}
+          <div className="relative h-[30%] overflow-hidden">
             <motion.img
               key={current}
               src={slides[current].image}
@@ -62,17 +62,17 @@ const SplashScreen = ({ onComplete }: Props) => {
               animate={{ scale: 1 }}
               transition={{ duration: 8, ease: "linear" }}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-transparent to-background" />
             <div className="absolute top-12 left-6 z-10" />
           </div>
 
-          <div className="flex-1 px-7 flex flex-col items-center justify-center relative z-10">
+          {/* Text + buttons — one cohesive block in lower half */}
+          <div className="flex-1 flex flex-col items-center justify-center px-7 relative z-10">
             <motion.div
               key={`text-${current}`}
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.6 }}
-              className="text-center"
+              className="text-center mb-6"
             >
               <p className="text-[11px] font-semibold tracking-[0.25em] uppercase mb-2 text-primary">
                 Development Reimagined
@@ -84,41 +84,39 @@ const SplashScreen = ({ onComplete }: Props) => {
                 {slides[current].subtitle}
               </p>
             </motion.div>
+
+            {/* Pagination dots */}
+            <div className="flex justify-center gap-2 mb-4">
+              {slides.map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="h-1 rounded-full"
+                  animate={{
+                    width: i === current ? 32 : 8,
+                    backgroundColor: i === current ? "hsl(145, 63%, 42%)" : "hsl(0, 0%, 85%)",
+                  }}
+                  transition={{ duration: 0.4 }}
+                />
+              ))}
+            </div>
+
+            {/* Primary Large — main action */}
+            <Button
+              onClick={next}
+              size="lg"
+              className="mx-auto font-semibold text-sm"
+              style={{
+                backgroundColor: "hsl(145, 63%, 42%)",
+                color: "white",
+                width: "calc(100% - 4px)",
+              }}
+            >
+              {current === 0 ? "Get Started" : current === lastIndex ? "Get Started" : "Next"}
+              <ArrowRight size={16} className="ml-2" />
+            </Button>
           </div>
         </motion.div>
       </AnimatePresence>
-
-      <div className="px-7 pb-6 pt-4 flex flex-col gap-1">
-        {/* Progress dots */}
-        <div className="flex justify-center gap-2 mb-2">
-          {slides.map((_, i) => (
-            <motion.div
-              key={i}
-              className="h-1 rounded-full"
-              animate={{
-                width: i === current ? 32 : 8,
-                backgroundColor: i === current ? "hsl(145, 63%, 42%)" : "hsl(0, 0%, 85%)",
-              }}
-              transition={{ duration: 0.4 }}
-            />
-          ))}
-        </div>
-
-        {/* Primary Large — main action (width reduced by 4px from full width) */}
-        <Button
-          onClick={next}
-          size="lg"
-          className="mx-auto font-semibold text-sm"
-          style={{
-            backgroundColor: "hsl(145, 63%, 42%)",
-            color: "white",
-            width: "calc(100% - 4px)",
-          }}
-        >
-          {current === 0 ? "Get Started" : current === lastIndex ? "Get Started" : "Next"}
-          <ArrowRight size={16} className="ml-2" />
-        </Button>
-      </div>
     </div>
   );
 };
