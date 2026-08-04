@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 const slides = [
   {
     image: "/images/splash-1.png",
-    title: "Bridge the Gap between Government and People",
+    title: "Bridging the Gap",
     subtitle: "Connecting citizens and government for transparent, accountable governance.",
   },
   {
@@ -52,7 +52,7 @@ const SplashScreen = ({ onComplete }: Props) => {
           className="flex-1 flex flex-col min-h-0"
         >
           {/* All slides use the same full-bleed hero style */}
-          <div className="relative h-[45%] overflow-hidden">
+          <div className="relative h-[55%] overflow-hidden">
             <motion.img
               key={current}
               src={slides[current].image}
@@ -74,13 +74,13 @@ const SplashScreen = ({ onComplete }: Props) => {
               transition={{ delay: 0.3, duration: 0.6 }}
               className="text-center"
             >
-              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase mb-3 text-primary">
+              <p className="text-[11px] font-semibold tracking-[0.25em] uppercase mb-2 text-primary">
                 Development Reimagined
               </p>
-              <h1 className="text-[38px] font-bold leading-[1.1] tracking-tight text-foreground mb-3">
+              <h1 className="text-[28px] font-bold leading-[1.1] tracking-tight text-foreground mb-2">
                 {slides[current].title}
               </h1>
-              <p className="text-muted-foreground leading-relaxed text-[15px] max-w-[300px] mx-auto">
+              <p className="text-muted-foreground leading-relaxed text-[15px] max-w-[300px] mx-auto mb-0">
                 {slides[current].subtitle}
               </p>
             </motion.div>
@@ -88,7 +88,7 @@ const SplashScreen = ({ onComplete }: Props) => {
         </motion.div>
       </AnimatePresence>
 
-      <div className="px-7 pb-10 pt-4 flex flex-col gap-3">
+      <div className="px-7 pb-6 pt-4 flex flex-col gap-1">
         {/* Progress dots */}
         <div className="flex justify-center gap-2 mb-2">
           {slides.map((_, i) => (
@@ -104,14 +104,15 @@ const SplashScreen = ({ onComplete }: Props) => {
           ))}
         </div>
 
-        {/* Primary Large — main action */}
+        {/* Primary Large — main action (width reduced by 4px from full width) */}
         <Button
           onClick={next}
           size="lg"
-          className="w-full font-semibold text-sm"
+          className="mx-auto font-semibold text-sm"
           style={{
             backgroundColor: "hsl(145, 63%, 42%)",
             color: "white",
+            width: "calc(100% - 4px)",
           }}
         >
           {current === 0 ? "Get Started" : current === lastIndex ? "Get Started" : "Next"}
