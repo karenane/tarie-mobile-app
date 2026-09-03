@@ -431,7 +431,7 @@ export function formatDashboardPayload(
     language_used: report.languageCode ?? "en",
     transcript_text: report.transcript ?? report.description,
     audio_reference: audioRef,
-    entry_method: report.channel,
+    entry_method: report.channel === "voice" ? "voice" : "text",
     timestamp: report.createdAt,
     status: report.status === "New" ? "open" : report.status === "Escalated" ? "open" : "acknowledged",
   };
