@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Mic, Volume2 } from 'lucide-react'
 
 interface VoiceCompanionProps {
   isListening: boolean
@@ -11,11 +12,12 @@ interface VoiceCompanionProps {
 
 export function VoiceCompanion({ isListening, isSpeaking, amplitude, state }: VoiceCompanionProps) {
   const faceRef = useRef<HTMLDivElement>(null)
-  const [animationState, setAnimationState] = useState<'idle' | 'listening' | 'thinking' | 'speaking' | 'idle-static' | 'listening-static' | 'thinking-static' | 'speaking-static'>()
+  type AnimationState = 'idle-static' | 'listening-static' | 'thinking-static' | 'speaking-static'
+  const [animationState, setAnimationState] = useState<AnimationState>('idle-static')
 
   // Update animation state based on props
   useEffect(() => {
-    let newState = 'idle-static'
+    let newState: AnimationState = 'idle-static'
     
     if (state === 'idle') {
       newState = 'idle-static'
@@ -51,31 +53,14 @@ export function VoiceCompanion({ isListening, isSpeaking, amplitude, state }: Vo
   }
 
   // Reactive styles based on state
-  const reactiveStyles: React.CSSProperties = {
-    'listening-reactive': {
-      transform: 'scale(1.2)',
-      boxShadow: '0 0 15px rgba(255, 255, 255, 0.5)',
-    },
-    'speaking-reactive': {
-      transform: 'scale(1.3)',
-      boxShadow: '0 0 20px rgba(255, 255, 255, 0.6)',
-    },
-    'thinking-reactive': {
-      transform: 'rotate(15deg) scale(1.1)',
-      animation: 'spin 3s linear infinite',
-    },
-  }
+  const reactiveStyles: Partial<Record<AnimationState, React.CSSProperties>> = {}
 
   // Static styles
-  const staticStyles: React.CSSProperties = {
+  const staticStyles: Partial<Record<AnimationState, React.CSSProperties>> = {
     'idle-static': {},
     'listening-static': {},
     'thinking-static': {},
     'speaking-static': {},
-    'idle-reactive': {},
-    'listening-reactive': {},
-    'thinking-reactive': {},
-    'speaking-reactive': {},
   }
 
   // Icon selection based on state
@@ -99,7 +84,7 @@ export function VoiceCompanion({ isListening, isSpeaking, amplitude, state }: Vo
       className={`w-16 h-16 rounded-full border border-primary/30 ${animationState} ${prefersReducedMotion ? 'opacity-70' : ''} ${staticStyles[animationState]} ${reactiveStyles[animationState]}`}
       style={{
         ...baseStyles,
-        ...(animationState === 'listening-reactive' && { 
+        ...(animationState === 'listening-static' && {
           backgroundColor: `rgba(255, 255, 255, ${0.8 + amplitudeFactor * 0.2})` 
         })
       }}

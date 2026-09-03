@@ -402,7 +402,6 @@ export function formatDashboardPayload(
   const categoryMap: Record<DashboardReportCategory, "infrastructure" | "health" | "education" | "security" | "other"> = {
     Infrastructure: "infrastructure",
     Health: "health",
-    Education: "infrastructure", // Education maps to infrastructure bucket
     Safety: "security",
     Corruption: "other",
     Emergency: "other",
