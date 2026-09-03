@@ -86,7 +86,7 @@ const VoiceDemoPage = () => {
     isInitialized: micInitialized,
     hasPermission,
     permissionStatus,
-    audioError,
+    error: audioError,
     start: startMic,
     stop: stopMic,
     isSilent,
@@ -442,7 +442,7 @@ const VoiceDemoPage = () => {
       if (locationInput.toLowerCase().includes("register") || locationInput.toLowerCase().includes("my area")) {
         setLiveLocation({})
       } else {
-        setLiveLocation({ raw: locationInput })
+          setLiveLocation({ state: locationInput })
       }
     }
 
@@ -624,7 +624,7 @@ const VoiceDemoPage = () => {
         </div>
         <Button onClick={runConversation} size="lg" className="w-full gap-2">
           <Mic size={18} />
-          {selectedCategory ? `Voice Report: ${selectedCategory}` : "Start Voice Report"}
+          {liveCategory ? `Voice Report: ${liveCategory}` : "Start Voice Report"}
         </Button>
       </div>
 

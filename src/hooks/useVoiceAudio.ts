@@ -28,7 +28,7 @@ export function useMicrophoneAmplitude(options?: {
   const lastSpeechTimeRef = useRef<number>(Date.now())
   const smoothedAmplitudeRef = useRef(0)
 
-  const dataArrayRef = useRef<Uint8Array | null>(null)
+  const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null)
 
   const checkPermission = useCallback(async () => {
     try {
@@ -74,7 +74,7 @@ export function useMicrophoneAmplitude(options?: {
       source.connect(analyser)
 
       const bufferLength = analyser.frequencyBinCount
-      const dataArray = new Uint8Array(bufferLength)
+      const dataArray = new Uint8Array(new ArrayBuffer(bufferLength))
 
       audioContextRef.current = audioContext
       analyserRef.current = analyser

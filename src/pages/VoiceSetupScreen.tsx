@@ -224,7 +224,7 @@ useEffect(() => {
               <button
                 key={persona.value}
                 type="button"
-                onClick={() => setVoicePersona(persona.value)}
+                onClick={() => setVoicePersona(persona.value as "male" | "female")}
                 role="radio"
                 aria-checked={voicePersona === persona.value}
                 className={`aspect-square rounded-2xl flex flex-col items-center justify-center gap-2 p-4 transition-all border-2 ${
